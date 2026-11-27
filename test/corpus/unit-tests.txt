@@ -1,0 +1,167 @@
+================================================================================
+test block with asserts
+================================================================================
+
+test "test size" {
+  assert(size(0) == 1)
+  assert(size(1) == 1, "expected size(1) to equal 1")
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_declaration
+    (string
+      (string_content))
+    (test_body
+      (assert_statement
+        (binary_expression
+          (call_expression
+            (identifier)
+            (arguments
+              (integer)))
+          (integer)))
+      (assert_statement
+        (binary_expression
+          (call_expression
+            (identifier)
+            (arguments
+              (integer)))
+          (integer))
+        (string
+          (string_content))))))
+
+================================================================================
+assert with trailing comma and interpolated message
+================================================================================
+
+test "t" {
+  assert(x == 1,)
+  assert(x == 1, "x is {x}")
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_declaration
+    (string
+      (string_content))
+    (test_body
+      (assert_statement
+        (binary_expression
+          (identifier)
+          (integer)))
+      (assert_statement
+        (binary_expression
+          (identifier)
+          (integer))
+        (string
+          (string_content)
+          (interpolation
+            (identifier)))))))
+
+================================================================================
+test directives
+================================================================================
+
+@should-fail
+test "test failure" {
+  assert(1 == 0)
+}
+
+@fail-fast
+@skip
+test "skipped" {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_declaration
+    (directive
+      (directive_name))
+    (string
+      (string_content))
+    (test_body
+      (assert_statement
+        (binary_expression
+          (integer)
+          (integer)))))
+  (test_declaration
+    (directive
+      (directive_name))
+    (directive
+      (directive_name))
+    (string
+      (string_content))
+    (test_body)))
+
+================================================================================
+test body allows let, static-assert, set rules and a final expression
+================================================================================
+
+test "body" {
+  let x = 1
+  static-assert(true)
+  set text(size: 12px)
+  x
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_declaration
+    (string
+      (string_content))
+    (test_body
+      (let_binding
+        (identifier)
+        (integer))
+      (static_assert
+        (boolean))
+      (set_rule
+        (identifier)
+        (element_arguments
+          (named_argument
+            (identifier)
+            (unit))))
+      (identifier))))
+
+================================================================================
+test keyword prefixes are still names
+================================================================================
+
+fn testing() => 1
+fn f() => assert-all(1)
+let x = y.test
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (integer))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (call_expression
+      (identifier)
+      (arguments
+        (integer))))
+  (let_binding
+    (identifier)
+    (member_expression
+      (identifier)
+      (member
+        (identifier)))))
+
+================================================================================
+test without a name is an error
+:error
+================================================================================
+
+test { assert(true) }
+
+--------------------------------------------------------------------------------
+
+(placeholder)

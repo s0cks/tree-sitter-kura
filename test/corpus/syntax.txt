@@ -1,0 +1,589 @@
+================================================================================
+match arms: a line starting with `..` is a new arm
+================================================================================
+
+fn a(x: Number) =>
+  match x {
+    1 => 10
+    ..5 => 20
+    5..=9 => 30
+    _ => 0
+  }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (match_expression
+      (identifier)
+      (match_arm
+        (literal_pattern
+          (integer))
+        (integer))
+      (match_arm
+        (range_pattern
+          (integer))
+        (integer))
+      (match_arm
+        (range_pattern
+          (integer)
+          (integer))
+        (integer))
+      (match_arm
+        (wildcard_pattern)
+        (integer)))))
+
+================================================================================
+a line starting with `[` is a new sequence, not an index
+================================================================================
+
+fn b() => {
+  let xs = foo
+  [1, 2]
+}
+fn c(xs: Seq<Seq<Number>>) => xs[0][1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_binding
+        (identifier)
+        (identifier))
+      (sequence
+        (integer)
+        (integer))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier)
+          (type_arguments
+            (type_reference
+              (type_identifier)
+              (type_arguments
+                (type_reference
+                  (type_identifier))))))))
+    (index_expression
+      (index_expression
+        (identifier)
+        (integer))
+      (integer))))
+
+================================================================================
+`if x is Point {` ends the pattern at the block
+================================================================================
+
+fn d(p: Point) => if p is Point { 1 } else { 2 }
+fn e(p: Point) => if (p is Point { x, y }) { x } else { y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (if_expression
+      (is_expression
+        (identifier)
+        (variant_pattern
+          (type_identifier)))
+      (block
+        (integer))
+      (block
+        (integer))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (if_expression
+      (parenthesized_expression
+        (is_expression
+          (identifier)
+          (record_pattern
+            (type_identifier)
+            (field_pattern
+              (identifier))
+            (field_pattern
+              (identifier)))))
+      (block
+        (identifier))
+      (block
+        (identifier)))))
+
+================================================================================
+`{` is a block, a record or a record update
+================================================================================
+
+fn g() => { x }
+fn h() => { x, }
+fn i() => {}
+fn j(r: Rec) => { r | a.b: 1, c += 2 }
+fn k() => { message: "hi", ...rest }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (identifier)))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (record
+      (record_pun
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (record))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (record_update
+      (path
+        (identifier))
+      (update_entry
+        (path
+          (identifier)
+          (member
+            (identifier)))
+        (integer))
+      (update_entry
+        (path
+          (identifier))
+        (integer))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (record
+      (record_pair
+        (identifier)
+        (string
+          (string_content)))
+      (record_spread
+        (identifier)))))
+
+================================================================================
+pipes, composition and placeholders
+================================================================================
+
+fn k(f: Fn) => add(10) >> mul(2)
+fn l() => 10 |> add(_, 10)
+fn m(g: Fn) => g <| 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (binary_expression
+      (call_expression
+        (identifier)
+        (arguments
+          (integer)))
+      (call_expression
+        (identifier)
+        (arguments
+          (integer)))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (pipe_expression
+      (integer)
+      (call_expression
+        (identifier)
+        (arguments
+          (placeholder)
+          (integer)))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (pipe_expression
+      (identifier)
+      (integer))))
+
+================================================================================
+optional chaining and coalescing
+================================================================================
+
+fn m(o: Opt) => o?.x ?? o?.y?.z
+fn n(o: Opt) => o?.(1) ?? o?.[0]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (binary_expression
+      (member_expression
+        (identifier)
+        (member
+          (identifier)))
+      (member_expression
+        (member_expression
+          (identifier)
+          (member
+            (identifier)))
+        (member
+          (identifier)))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (binary_expression
+      (call_expression
+        (identifier)
+        (arguments
+          (integer)))
+      (index_expression
+        (identifier)
+        (integer)))))
+
+================================================================================
+kebab names and subtraction
+================================================================================
+
+fn add-one(x: Number) => x-1
+fn sub(a: Number, b: Number) => a - b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (binary_expression
+      (identifier)
+      (integer)))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (binary_expression
+      (identifier)
+      (identifier))))
+
+================================================================================
+strings: escapes and interpolation
+================================================================================
+
+fn o() => "x is {pos.x} \{ok\} {"nested {1}"}"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (string
+      (string_content)
+      (interpolation
+        (member_expression
+          (identifier)
+          (member
+            (identifier))))
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (interpolation
+        (string
+          (string_content)
+          (interpolation
+            (integer)))))))
+
+================================================================================
+units, floats and colors
+================================================================================
+
+let x = 10px + 50% + 2fr + 1.5
+let c = blue
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (let_binding
+    (identifier)
+    (binary_expression
+      (binary_expression
+        (binary_expression
+          (unit)
+          (unit))
+        (unit))
+      (float)))
+  (let_binding
+    (identifier)
+    (color)))
+
+================================================================================
+loops and comprehensions
+================================================================================
+
+fn q(items: Seq<Number>) => [x * 2 for _, x in items if x > 0]
+fn s(items: Seq<Number>) => for _, item in items if item > 0 fold total = 0 => total + item
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier)
+          (type_arguments
+            (type_reference
+              (type_identifier))))))
+    (comprehension
+      (binary_expression
+        (identifier)
+        (integer))
+      (for_head
+        (placeholder)
+        (identifier)
+        (identifier)
+        (binary_expression
+          (identifier)
+          (integer)))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier)
+          (type_arguments
+            (type_reference
+              (type_identifier))))))
+    (for_expression
+      (for_head
+        (placeholder)
+        (identifier)
+        (identifier)
+        (binary_expression
+          (identifier)
+          (integer)))
+      (identifier)
+      (integer)
+      (binary_expression
+        (identifier)
+        (identifier)))))
+
+================================================================================
+ui elements
+================================================================================
+
+@meta(tags: [ Button ])
+fn view(count: Number): Node =>
+  #button(:ok, on-click: Tick, fill: red) {
+    let label = "Count"
+    #text(label)
+    1fr
+  }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (directive
+      (directive_name)
+      (directive_arguments
+        (named_argument
+          (identifier)
+          (sequence
+            (type_identifier)))))
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier))))
+    (type_reference
+      (type_identifier))
+    (ui_element
+      (identifier)
+      (element_arguments
+        (element_id
+          (identifier))
+        (named_argument
+          (identifier)
+          (type_identifier))
+        (named_argument
+          (identifier)
+          (color)))
+      (element_children
+        (let_binding
+          (identifier)
+          (string
+            (string_content)))
+        (call_expression
+          (ui_element
+            (identifier))
+          (arguments
+            (identifier)))
+        (unit)))))
+
+================================================================================
+types
+================================================================================
+
+type Message = Click(Position) | Tick | Set(Number)
+type Optional<T> = Some(T) | None
+type Op = (Number, Number) => Number
+type R = { x: Number, z?: Number }
+type Q = c.int | math.Vec<Number>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (union_type
+      (union_type
+        (variant_type
+          (type_identifier)
+          (type_reference
+            (type_identifier)))
+        (type_reference
+          (type_identifier)))
+      (variant_type
+        (type_identifier)
+        (type_reference
+          (type_identifier)))))
+  (type_declaration
+    (type_identifier)
+    (type_parameters
+      (type_identifier))
+    (union_type
+      (variant_type
+        (type_identifier)
+        (type_reference
+          (type_identifier)))
+      (none)))
+  (type_declaration
+    (type_identifier)
+    (function_type
+      (type_reference
+        (type_identifier))
+      (type_reference
+        (type_identifier))
+      (type_reference
+        (type_identifier))))
+  (type_declaration
+    (type_identifier)
+    (record_type
+      (field_declaration
+        (identifier)
+        (type_reference
+          (type_identifier)))
+      (field_declaration
+        (identifier)
+        (type_reference
+          (type_identifier)))))
+  (type_declaration
+    (type_identifier)
+    (union_type
+      (qualified_type
+        (identifier)
+        (identifier))
+      (qualified_type
+        (identifier)
+        (type_identifier)
+        (type_arguments
+          (type_reference
+            (type_identifier)))))))
+
+================================================================================
+extern, use and set rules
+================================================================================
+
+use "math.h" as m
+extern "sqrt" fn c-sqrt(x: Float, ...): Float
+fn f() =>
+  set button(fill: red)
+  1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (use_declaration
+    (string
+      (string_content))
+    (identifier))
+  (extern_declaration
+    (string
+      (string_content))
+    (identifier)
+    (extern_parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_identifier)))
+      (variadic))
+    (type_reference
+      (type_identifier)))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (set_rule
+      (identifier)
+      (element_arguments
+        (named_argument
+          (identifier)
+          (color))))
+    (integer)))

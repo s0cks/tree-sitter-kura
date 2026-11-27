@@ -1,504 +1,698 @@
+/**
+ * @file Kura grammar for tree-sitter.
+ * @license ISC
+ *
+ * Tracks kura.ebnf (the master grammar, derived from the hand-written parser in
+ * s0cks/kura compiler/frontend/syntax). If this file and the compiler disagree,
+ * the compiler wins.
+ *
+ * Things tree-sitter can't say on its own are handled by src/scanner.c: a `[` or
+ * `..` / `..=` at the start of a line begins something new instead of continuing
+ * the line before it.
+ */
+
+/// <reference types="tree-sitter-cli/dsl" />
+// @ts-check
+
+const PREC = {
+  pipe: 1,
+  compose: 2,
+  range: 3,
+  coalesce: 4,
+  or: 5,
+  and: 6,
+  is: 7,
+  equality: 8,
+  comparison: 9,
+  additive: 10,
+  multiplicative: 11,
+  unary: 12,
+  postfix: 13,
+};
+
+const KEYWORDS = [
+  "let", "fn", "type", "if", "else", "match", "for", "in", "fold", "use", "as",
+  "extern", "when", "is", "static-assert", "true", "false", "None", "test",
+  "assert", "set",
+];
+
+const COLORS = [
+  "black", "white", "red", "green", "blue", "yellow", "cyan", "magenta",
+  "gray", "orange", "purple", "transparent",
+];
+
+/** @param {Rule} rule */
+const sep1 = (rule) => seq(rule, repeat(seq(",", rule)));
+/** @param {Rule} rule */
+const commaSep = (rule) => optional(seq(sep1(rule), optional(",")));
+
 export default grammar({
   name: "kura",
 
-  extras: ($) => [/\s+/, /\/\/[^\n]*/, $.comment],
+  word: ($) => $.identifier,
 
-  conflicts: ($) => [
-    [$._expression, $.pattern],
-    [$._primary, $.pattern],
-    [$.recordPattern, $.record],
-    [$.recordPattern, $.block],
-    [$.record, $.block],
-    [$.variantPattern, $.recordPattern],
-    [$.variantPattern],
-    [$._literal, $.rangeEnd],
-    [$._primary, $.binding],
-    [$._expression, $.binding],
-    [$._primary, $.uiArg],
-    [$._primary, $.lambda],
-    [$._primary, $.path],
-    [$._primary, $.recordEntry],
-    [$._primary, $.arg],
-    [$.uiElement],
-    [$.params],
-    [$._primary, $.uiChild],
-    [$.type],
-    [$.rangePattern],
-    [$._expression, $.pipeChain],
-    [$.pipeChain, $.lambda],
-    [$.pipeChain, $.forExpr],
+  extras: ($) => [/\s/, $.comment],
+
+  externals: ($) => [
+    $._index_lbrack, // `[` on the same line as what it indexes
+    $._infix_dotdot, // `..`  on the same line as its start
+    $._infix_dotdoteq, // `..=` on the same line as its start
   ],
 
-  precedences: ($) => [
-    [
-      "postfix",
-      "unary",
-      "multiplicative",
-      "additive",
-      "comparison",
-      "equality",
-      "is",
-      "and",
-      "or",
-      "coalesce",
-      "range",
-      "compose",
-      "pipe",
-    ],
+  supertypes: ($) => [$._expression, $._type, $._pattern, $._declaration],
+
+  inline: ($) => [$._statement, $._range_op],
+
+  conflicts: ($) => [
+    [$._primary, $.lambda_parameters],
+    [$.record, $.block],
+    [$._primary, $.path],
+    [$.binary_expression, $.range_expression],
+    [$.ui_element],
+    [$.binary_expression],
+    [$.variant_pattern],
+    [$.variant_pattern, $.record_pattern],
+    [$.literal_pattern, $._range_end],
+    [$.range_pattern],
   ],
 
   rules: {
-    source: ($) => repeat($._item),
+    // ==========================================================================
+    // Declarations
+    // ==========================================================================
+    source_file: ($) => repeat($._item),
 
-    comment: ($) => /\/\/[^\n]*/,
+    comment: (_) => token(seq("//", /[^\n]*/)),
 
-    _item: ($) =>
+    _item: ($) => choice($._declaration, $.set_rule, $.static_assert),
+
+    _declaration: ($) =>
       choice(
-        seq(
-          repeat($.directive),
-          choice($.typeDecl, $.fnDecl, $.externDecl, $.useDecl, $.binding),
-        ),
-        $.setRule,
-        $.staticAssert,
+        $.type_declaration,
+        $.function_declaration,
+        $.test_declaration,
+        $.extern_declaration,
+        $.use_declaration,
+        $.let_binding,
+        $.redefinition,
       ),
 
-    binding: ($) =>
-      choice(
-        seq(
-          "let",
-          choice($.name, $.recordPattern),
-          optional(seq(":", $.type)),
-          "=",
-          $._expression,
-        ),
-        seq($.name, "=", $._expression),
-      ),
+    _directives: ($) => repeat1($.directive),
 
-    typeDecl: ($) =>
+    directive: ($) =>
       seq(
-        "type",
-        $.Name,
-        optional(seq("<", $.Name, repeat(seq(",", $.Name)), ">")),
+        field("name", $.directive_name),
+        optional(field("arguments", $.directive_arguments)),
+      ),
+    directive_name: (_) => token(/@[a-z][a-z0-9]*(-[a-z0-9]+)*/),
+    directive_arguments: ($) => seq("(", commaSep($._ui_argument), ")"),
+
+    let_binding: ($) =>
+      seq(
+        optional($._directives),
+        "let",
+        field("pattern", choice($.identifier, $.record_pattern)),
+        optional(seq(":", field("type", $._type))),
         "=",
-        $.type,
+        field("value", $._expression),
       ),
 
-    fnDecl: ($) =>
+    // `x = expr`
+    redefinition: ($) =>
+      seq(field("name", $.identifier), "=", field("value", $._expression)),
+
+    type_declaration: ($) =>
       seq(
+        optional($._directives),
+        "type",
+        field("name", $.type_identifier),
+        optional(field("type_parameters", $.type_parameters)),
+        "=",
+        field("type", $._type),
+      ),
+    type_parameters: ($) => seq("<", sep1($.type_identifier), ">"),
+
+    function_declaration: ($) =>
+      seq(
+        optional($._directives),
         "fn",
-        $.name,
-        "(",
-        optional($.params),
-        ")",
-        optional(seq(":", $.type)),
+        field("name", $.identifier),
+        field("parameters", $.parameters),
+        optional(seq(":", field("return_type", $._type))),
         "=>",
-        repeat($.setRule),
-        $._expression,
+        repeat($.set_rule),
+        field("body", $._expression),
       ),
+    parameters: ($) => seq("(", commaSep($.parameter), ")"),
+    parameter: ($) =>
+      seq(field("name", $.identifier), ":", field("type", $._type)),
 
-    externDecl: ($) =>
+    extern_declaration: ($) =>
       seq(
+        optional($._directives),
         "extern",
-        optional($.string),
+        optional(field("symbol", $.string)),
         "fn",
-        $.cName,
-        "(",
-        optional($.externParams),
-        ")",
+        field("name", $._c_name),
+        field("parameters", $.extern_parameters),
         ":",
-        $.type,
-        optional(seq("=>", $._expression)),
+        field("return_type", $._type),
+        optional(seq("=>", field("body", $._expression))),
+      ),
+    extern_parameters: ($) =>
+      seq(
+        "(",
+        optional(
+          choice(
+            $.variadic,
+            seq(
+              sep1($.parameter),
+              optional(seq(",", $.variadic)),
+              optional(","),
+            ),
+          ),
+        ),
+        ")",
+      ),
+    variadic: (_) => "...",
+    _c_name: ($) => choice($.identifier, $.type_identifier, $.raw_name),
+
+    use_declaration: ($) =>
+      seq(
+        optional($._directives),
+        "use",
+        field("path", $.string),
+        optional(seq("as", field("alias", choice($.identifier, $.type_identifier)))),
       ),
 
-    useDecl: ($) =>
-      seq("use", $.string, optional(seq("as", choice($.name, $.Name)))),
+    // `set button(fill: black)`
+    set_rule: ($) =>
+      seq(
+        "set",
+        field("element", $.identifier),
+        field("arguments", $.element_arguments),
+      ),
 
-    setRule: ($) => seq("set", $.name, "(", optional($.uiArgs), ")"),
-
-    staticAssert: ($) =>
+    static_assert: ($) =>
       seq(
         "static-assert",
         "(",
-        $._expression,
-        optional(seq(",", $.string)),
+        field("condition", $._expression),
+        optional(seq(",", field("message", $.string))),
         optional(","),
         ")",
       ),
 
-    params: ($) => seq($.param, repeat(seq(",", $.param)), optional(",")),
-    param: ($) => seq($.name, ":", $.type),
+    // ==========================================================================
+    // Unit tests
+    // ==========================================================================
+    test_declaration: ($) =>
+      seq(
+        optional($._directives),
+        "test",
+        field("name", $.string),
+        field("body", $.test_body),
+      ),
 
-    externParams: ($) =>
-      choice(seq($.params, optional(seq(",", "...")), optional(",")), "..."),
+    // Like a block, plus `assert`, which is only legal directly in a test body.
+    test_body: ($) =>
+      seq("{", repeat(choice($.assert_statement, $._statement)), "}"),
 
-    cName: ($) => choice($.name, $.Name, $.raw_name),
+    // assert(cond)   assert(cond, "message")   assert(cond,)
+    assert_statement: ($) =>
+      seq(
+        "assert",
+        "(",
+        field("condition", $._expression),
+        optional(seq(",", optional(field("message", $.string)))),
+        ")",
+      ),
 
-    directive: ($) =>
-      seq("@", $.name, optional(seq("(", optional($.uiArgs), ")"))),
-
-    // ==========================================
-    // TYPES
-    // ==========================================
-    type: ($) => seq($.typeMember, repeat(seq("|", $.typeMember))),
-
-    typeMember: ($) =>
+    // ==========================================================================
+    // Types
+    // ==========================================================================
+    _type: ($) =>
       choice(
-        seq($.Name, "(", $.type, ")"),
-        seq($.Name, optional($.typeArgs)),
-        seq(choice($.name, $.Name), ".", $.cName, optional($.typeArgs)),
-        "None",
-        seq(
-          "{",
-          optional(seq($.field, repeat(seq(",", $.field)), optional(","))),
-          "}",
-        ),
+        $.union_type,
+        $.variant_type,
+        $.type_reference,
+        $.qualified_type,
+        $.none,
+        $.record_type,
+        $.function_type,
+      ),
+
+    union_type: ($) =>
+      prec.left(
+        seq($._type, "|", choice($.variant_type, $.type_reference, $.qualified_type, $.none, $.record_type, $.function_type)),
+      ),
+    variant_type: ($) =>
+      seq(field("name", $.type_identifier), "(", field("payload", $._type), ")"),
+    type_reference: ($) =>
+      seq(
+        field("name", $.type_identifier),
+        optional(field("arguments", $.type_arguments)),
+      ),
+    qualified_type: ($) =>
+      seq(
+        field("scope", choice($.identifier, $.type_identifier)),
+        ".",
+        field("name", $._c_name),
+        optional(field("arguments", $.type_arguments)),
+      ),
+    record_type: ($) => seq("{", commaSep($.field_declaration), "}"),
+    field_declaration: ($) =>
+      seq(
+        field("name", $.identifier),
+        optional("?"),
+        ":",
+        field("type", $._type),
+      ),
+    function_type: ($) =>
+      prec.right(
         seq(
           "(",
-          optional(seq($.type, repeat(seq(",", $.type)), optional(","))),
+          commaSep($._type),
           ")",
           "=>",
-          $.type,
+          field("return_type", $._type),
         ),
       ),
+    type_arguments: ($) => seq("<", sep1($._type), ">"),
 
-    field: ($) => seq($.name, optional("?"), ":", $.type),
-    typeArgs: ($) => seq("<", $.type, repeat(seq(",", $.type)), ">"),
+    // ==========================================================================
+    // Expressions (loosest to tightest: pipe, compose, range, ??, ||, &&, is,
+    // ==/!=, comparison, +/-, * / %, unary, postfix)
+    // ==========================================================================
+    _expression: ($) => choice($.pipe_expression, $._operation),
 
-    // ==========================================
-    // EXPRESSIONS & OPERATOR HIERARCHY
-    // ==========================================
-    _expression: ($) => choice($.pipeChain, $._operation),
-
-    pipeChain: ($) =>
-      prec.left(
-        "pipe",
-        seq($._operation, choice(seq("|>", $.stage), seq("<|", $._operation))),
+    _operation: ($) =>
+      choice(
+        $.binary_expression,
+        $.is_expression,
+        $.range_expression,
+        $.unary_expression,
+        $.call_expression,
+        $.member_expression,
+        $.index_expression,
+        $._primary,
       ),
 
-    stage: ($) => $._operation,
-
-    _operation: ($) => $._compose,
-
-    _compose: ($) =>
+    // `x |> stage`, `f <| x`
+    pipe_expression: ($) =>
       prec.left(
-        "compose",
-        seq($._range, repeat(seq(choice(">>", "<<"), $._range))),
-      ),
-
-    _range: ($) =>
-      prec.left(
-        "range",
-        choice(
-          seq($._coalesce, choice("..", "..="), optional($._coalesce)),
-          seq(choice("..", "..="), optional($._coalesce)),
-          $._coalesce,
-        ),
-      ),
-
-    _coalesce: ($) =>
-      prec.right("coalesce", seq($._or, optional(seq("??", $._coalesce)))),
-
-    _or: ($) => prec.left("or", seq($._and, repeat(seq("||", $._and)))),
-    _and: ($) => prec.left("and", seq($._is, repeat(seq("&&", $._is)))),
-    _is: ($) => prec.left("is", seq($._equality, repeat(seq("is", $.pattern)))),
-    _equality: ($) =>
-      prec.left(
-        "equality",
-        seq($._comparison, repeat(seq(choice("==", "!="), $._comparison))),
-      ),
-    _comparison: ($) =>
-      prec.left(
-        "comparison",
+        PREC.pipe,
         seq(
-          $._additive,
-          repeat(seq(choice("<", "<=", ">", ">="), $._additive)),
+          field("left", $._expression),
+          field("operator", choice("|>", "<|")),
+          field("right", $._operation),
         ),
       ),
-    _additive: ($) =>
-      prec.left(
-        "additive",
-        seq(
-          $._multiplicative,
-          repeat(seq(choice("+", "-"), $._multiplicative)),
-        ),
-      ),
-    _multiplicative: ($) =>
-      prec.left(
-        "multiplicative",
-        seq($._unary, repeat(seq(choice("*", "/", "%"), $._unary))),
-      ),
-    _unary: ($) =>
-      prec.right("unary", seq(repeat(choice("-", "!")), $._postfix)),
 
-    _postfix: ($) =>
-      prec.left(
-        "postfix",
-        seq(
-          $._primary,
-          repeat(
-            choice(
-              seq(".", $.member),
-              seq("?.", $.member),
-              $.args,
-              seq("?.", $.args),
-              $.index,
-              seq("?.", $.index),
+    binary_expression: ($) => {
+      /** @type {[number, Rule, 'left' | 'right'][]} */
+      const table = [
+        [
+          PREC.compose,
+          choice(
+            alias(seq(">", token.immediate(">")), ">>"),
+            alias(seq("<", token.immediate("<")), "<<"),
+          ),
+          "left",
+        ],
+        [PREC.coalesce, "??", "right"],
+        [PREC.or, "||", "left"],
+        [PREC.and, "&&", "left"],
+        [PREC.equality, choice("==", "!="), "left"],
+        [PREC.comparison, choice("<", "<=", ">", ">="), "left"],
+        [PREC.additive, choice("+", "-"), "left"],
+        [PREC.multiplicative, choice("*", "/", "%"), "left"],
+      ];
+      return choice(
+        ...table.map(([precedence, operator, assoc]) =>
+          prec[assoc](
+            precedence,
+            seq(
+              field("left", $._operation),
+              field("operator", operator),
+              field("right", $._operation),
             ),
           ),
         ),
+      );
+    },
+
+    is_expression: ($) =>
+      prec.left(
+        PREC.is,
+        seq(
+          field("left", $._operation),
+          "is",
+          field("pattern", $._pattern),
+        ),
       ),
 
-    args: ($) =>
-      seq(
-        "(",
-        optional(seq($.arg, repeat(seq(",", $.arg)), optional(","))),
-        ")",
+    // a..b  a..=b  a..  ..b  ..=b  (the infix forms don't continue a line)
+    range_expression: ($) =>
+      choice(
+        prec.left(
+          PREC.range,
+          seq(
+            field("start", $._operation),
+            field(
+              "operator",
+              choice(
+                alias($._infix_dotdot, ".."),
+                alias($._infix_dotdoteq, "..="),
+              ),
+            ),
+            optional(field("end", $._operation)),
+          ),
+        ),
+        prec.right(
+          PREC.range,
+          seq(
+            field("operator", $._range_op),
+            optional(field("end", $._operation)),
+          ),
+        ),
       ),
-    arg: ($) => choice("_", $._expression),
-    index: ($) => seq("[", $._expression, "]"),
-    member: ($) => choice($.name, $.Name, $.raw_name, $.color),
+    _range_op: (_) => choice("..", "..="),
 
-    // ==========================================
-    // PRIMARY EXPRESSIONS & CONTROL FLOW
-    // ==========================================
+    unary_expression: ($) =>
+      prec(
+        PREC.unary,
+        seq(field("operator", choice("-", "!")), field("operand", $._operation)),
+      ),
+
+    call_expression: ($) =>
+      prec.left(
+        PREC.postfix,
+        seq(
+          field("function", $._operation),
+          optional("?."),
+          field("arguments", $.arguments),
+        ),
+      ),
+    arguments: ($) => seq("(", commaSep($._expression), ")"),
+
+    member_expression: ($) =>
+      prec.left(
+        PREC.postfix,
+        seq(
+          field("object", $._operation),
+          choice(".", "?."),
+          field("property", $.member),
+        ),
+      ),
+    member: ($) =>
+      choice(
+        $.identifier,
+        $.type_identifier,
+        $.raw_name,
+        $.color,
+        alias(choice(...KEYWORDS), $.identifier),
+      ),
+
+    index_expression: ($) =>
+      prec.left(
+        PREC.postfix,
+        seq(
+          field("object", $._operation),
+          choice(alias($._index_lbrack, "["), seq("?.", "[")),
+          field("index", $._expression),
+          "]",
+        ),
+      ),
+
+    // ==========================================================================
+    // Primary expressions
+    // ==========================================================================
     _primary: ($) =>
       choice(
-        $.number,
+        $.integer,
+        $.float,
         $.string,
-        "true",
-        "false",
-        "None",
+        $.boolean,
+        $.none,
         $.unit,
         $.color,
-        $.name,
-        $.Name,
-        "_",
-        $.seq,
+        $.identifier,
+        $.type_identifier,
+        $.placeholder,
+        $.sequence,
         $.comprehension,
         $.record,
-        $.recordUpdate,
+        $.record_update,
         $.block,
-        $.ifExpr,
-        $.whenExpr,
-        $.matchExpr,
-        $.forExpr,
+        $.if_expression,
+        $.when_expression,
+        $.match_expression,
+        $.for_expression,
         $.lambda,
-        seq("(", $._expression, ")"),
-        $.uiElement,
+        $.parenthesized_expression,
+        $.ui_element,
       ),
 
-    seq: ($) =>
-      seq(
-        "[",
-        optional(
-          seq($._expression, repeat(seq(",", $._expression)), optional(",")),
-        ),
-        "]",
-      ),
-    comprehension: ($) => seq("[", $._expression, "for", $.forHead, "]"),
+    parenthesized_expression: ($) => seq("(", $._expression, ")"),
+    placeholder: (_) => "_",
+    boolean: (_) => choice("true", "false"),
+    none: (_) => "None",
+
+    sequence: ($) => seq("[", commaSep($._expression), "]"),
+    comprehension: ($) =>
+      seq("[", field("value", $._expression), "for", $.for_head, "]"),
 
     lambda: ($) =>
       seq(
-        "(",
-        optional(seq($.name, repeat(seq(",", $.name)), optional(","))),
-        ")",
+        field("parameters", $.lambda_parameters),
         "=>",
-        $._expression,
+        field("body", $._expression),
       ),
+    lambda_parameters: ($) => seq("(", commaSep($.identifier), ")"),
 
+    // `{` starts a record when it is followed by `}`, `...`, `name :` or
+    // `name ,`; a record update for `name.path |`; otherwise a block. So `{ x }`
+    // is a block and `{ x, }` is a record with one punned entry.
     record: ($) =>
       seq(
         "{",
         optional(
-          seq($.recordEntry, repeat(seq(",", $.recordEntry)), optional(",")),
-        ),
-        "}",
-      ),
-    recordEntry: ($) =>
-      choice(
-        seq($.name, ":", $._expression),
-        $.name,
-        seq("...", $._expression),
-      ),
-
-    recordUpdate: ($) =>
-      seq(
-        "{",
-        $.path,
-        "|",
-        $.updateEntry,
-        repeat(seq(",", $.updateEntry)),
-        optional(","),
-        "}",
-      ),
-    path: ($) => seq($.name, repeat(seq(".", $.member))),
-    updateEntry: ($) =>
-      seq($.path, choice(":", "+=", "-=", "*=", "/=", "%="), $._expression),
-
-    block: ($) =>
-      seq(
-        "{",
-        repeat(choice($.binding, $.setRule, $.staticAssert, $._expression)),
-        "}",
-      ),
-
-    ifExpr: ($) =>
-      seq("if", $.condition, $.block, "else", choice($.ifExpr, $.block)),
-    whenExpr: ($) => seq("when", $.condition, $.block),
-    condition: ($) => $._expression,
-
-    matchExpr: ($) =>
-      seq(
-        "match",
-        $.condition,
-        "{",
-        $.arm,
-        repeat(seq(optional(","), $.arm)),
-        optional(","),
-        "}",
-      ),
-    arm: ($) =>
-      seq($.pattern, optional(seq("if", $._expression)), "=>", $._expression),
-
-    forExpr: ($) =>
-      seq(
-        "for",
-        $.forHead,
-        optional(seq("fold", $.name, "=", $._expression)),
-        "=>",
-        $._expression,
-      ),
-    forHead: ($) =>
-      seq(
-        choice($.name, "_"),
-        optional(seq(",", $.pattern)),
-        "in",
-        $._expression,
-        optional(seq("if", $._expression)),
-      ),
-
-    // ==========================================
-    // PATTERNS
-    // ==========================================
-    pattern: ($) =>
-      choice(
-        "_",
-        $.name,
-        "None",
-        $.variantPattern,
-        $.recordPattern,
-        $.rangePattern,
-        $._literal,
-      ),
-
-    variantPattern: ($) => seq($.Name, optional(seq("(", $.pattern, ")"))),
-    recordPattern: ($) =>
-      seq(
-        optional($.Name),
-        "{",
-        optional(
-          seq($.fieldPattern, repeat(seq(",", $.fieldPattern)), optional(",")),
-        ),
-        "}",
-      ),
-    fieldPattern: ($) =>
-      choice(
-        seq($.name, optional(seq(":", $.pattern))),
-        seq("...", optional($.name)),
-      ),
-
-    _literal: ($) =>
-      seq(
-        optional("-"),
-        choice($.number, $.unit, $.color, $.string, "true", "false"),
-      ),
-
-    rangePattern: ($) =>
-      choice(
-        seq($.rangeEnd, choice("..", "..="), optional($.rangeEnd)),
-        seq(choice("..", "..="), $.rangeEnd),
-      ),
-    rangeEnd: ($) => seq(optional("-"), choice($.number, $.unit, $.color)),
-
-    // ==========================================
-    // UI ELEMENTS
-    // ==========================================
-    uiElement: ($) =>
-      seq(
-        repeat($.directive),
-        "#",
-        $.name,
-        optional(seq("(", optional($.uiArgs), ")")),
-        optional(seq("{", repeat($.uiChild), "}")),
-      ),
-
-    uiArgs: ($) => seq($.uiArg, repeat(seq(",", $.uiArg)), optional(",")),
-    uiArg: ($) =>
-      choice(
-        seq($.name, ":", $._expression),
-        $.name,
-        seq("...", $._expression),
-        $._expression,
-      ),
-
-    uiChild: ($) =>
-      choice(
-        $.uiElement,
-        $.binding,
-        $.setRule,
-        $.string,
-        $.unit,
-        $.whenExpr,
-        $.ifExpr,
-        $.forExpr,
-        $.matchExpr,
-        $._expression,
-      ),
-
-    // ==========================================
-    // LEXICAL RULES (Terminals)
-    // ==========================================
-    name: ($) => /[a-z_][A-Za-z0-9_]*(-[0-9]*[a-zA-Z_][A-Za-z0-9_]*)*/,
-    Name: ($) => /[A-Z][A-Za-z0-9_]*/,
-    raw_name: ($) => seq("`", repeat(/[^`\r\n]/), "`"),
-
-    number: ($) => /[0-9]+(\.[0-9]+)?/,
-
-    unit: ($) =>
-      token(
-        prec(
-          2,
           choice(
-            seq(/[0-9]+(\.[0-9]+)?/, "px"),
-            seq(/[0-9]+(\.[0-9]+)?/, "%"),
-            seq(/[0-9]+(\.[0-9]+)?/, "fr"),
+            seq(
+              choice($.record_pair, $.record_spread),
+              repeat(seq(",", $._record_entry)),
+              optional(","),
+            ),
+            seq(
+              $.record_pun,
+              ",",
+              optional(
+                seq(
+                  $._record_entry,
+                  repeat(seq(",", $._record_entry)),
+                  optional(","),
+                ),
+              ),
+            ),
           ),
         ),
+        "}",
       ),
+    _record_entry: ($) =>
+      choice($.record_pair, $.record_pun, $.record_spread),
+    record_pair: ($) =>
+      seq(field("key", $.identifier), ":", field("value", $._expression)),
+    record_pun: ($) => field("name", $.identifier),
+    record_spread: ($) => seq("...", $._expression),
+
+    record_update: ($) =>
+      seq(
+        "{",
+        field("record", $.path),
+        "|",
+        commaSep1Update($),
+        "}",
+      ),
+    path: ($) => seq($.identifier, repeat(seq(".", $.member))),
+    update_entry: ($) =>
+      seq(
+        field("path", $.path),
+        field("operator", choice(":", "+=", "-=", "*=", "/=", "%=")),
+        field("value", $._expression),
+      ),
+
+    block: ($) => seq("{", repeat($._statement), "}"),
+
+    _statement: ($) =>
+      choice(
+        $.let_binding,
+        $.redefinition,
+        $.set_rule,
+        $.static_assert,
+        $._expression,
+      ),
+
+    // ==========================================================================
+    // Control flow
+    // ==========================================================================
+    if_expression: ($) =>
+      seq(
+        "if",
+        field("condition", $._expression),
+        field("consequence", $.block),
+        "else",
+        field("alternative", choice($.if_expression, $.block)),
+      ),
+    when_expression: ($) =>
+      seq("when", field("condition", $._expression), field("body", $.block)),
+
+    match_expression: ($) =>
+      seq(
+        "match",
+        field("value", $._expression),
+        "{",
+        repeat1(seq($.match_arm, optional(","))),
+        "}",
+      ),
+    match_arm: ($) =>
+      seq(
+        field("pattern", $._pattern),
+        optional(seq("if", field("guard", $._expression))),
+        "=>",
+        field("value", $._expression),
+      ),
+
+    for_expression: ($) =>
+      seq(
+        "for",
+        $.for_head,
+        optional(
+          seq("fold", field("accumulator", $.identifier), "=", field("initial", $._expression)),
+        ),
+        "=>",
+        field("body", $._expression),
+      ),
+    // for i in xs · for i, x in xs · for _, x in xs   (Go rules)
+    for_head: ($) =>
+      seq(
+        field("index", choice($.identifier, $.placeholder)),
+        optional(seq(",", field("element", $._pattern))),
+        "in",
+        field("iterable", $._expression),
+        optional(seq("if", field("guard", $._expression))),
+      ),
+
+    // ==========================================================================
+    // Patterns
+    // ==========================================================================
+    _pattern: ($) =>
+      choice(
+        $.wildcard_pattern,
+        $.identifier,
+        $.none,
+        $.variant_pattern,
+        $.record_pattern,
+        $.range_pattern,
+        $.literal_pattern,
+      ),
+
+    wildcard_pattern: (_) => "_",
+    variant_pattern: ($) =>
+      seq(
+        field("name", $.type_identifier),
+        optional(seq("(", field("payload", $._pattern), ")")),
+      ),
+    record_pattern: ($) =>
+      seq(
+        optional(field("type", $.type_identifier)),
+        "{",
+        commaSep($._field_pattern),
+        "}",
+      ),
+    _field_pattern: ($) => choice($.field_pattern, $.rest_pattern),
+    field_pattern: ($) =>
+      seq(
+        field("name", $.identifier),
+        optional(seq(":", field("pattern", $._pattern))),
+      ),
+    rest_pattern: ($) => seq("...", optional($.identifier)),
+
+    literal_pattern: ($) =>
+      choice($._signed_literal, $.string, $.boolean),
+    _signed_literal: ($) =>
+      seq(optional("-"), choice($.integer, $.float, $.unit, $.color)),
+
+    range_pattern: ($) =>
+      choice(
+        seq($._range_end, $._range_op, optional($._range_end)),
+        seq($._range_op, $._range_end),
+      ),
+    _range_end: ($) => $._signed_literal,
+
+    // ==========================================================================
+    // UI elements
+    // ==========================================================================
+    ui_element: ($) =>
+      seq(
+        optional($._directives),
+        "#",
+        field("name", $.identifier),
+        optional(field("arguments", $.element_arguments)),
+        optional(field("children", $.element_children)),
+      ),
+    element_arguments: ($) =>
+      seq(
+        "(",
+        optional(
+          choice(
+            seq($.element_id, optional(seq(",", sep1($._ui_argument), optional(",")))),
+            seq(sep1($._ui_argument), optional(",")),
+          ),
+        ),
+        ")",
+      ),
+    // `#button(:my-button, fill: red)`
+    element_id: ($) => seq(":", field("name", $.identifier)),
+    _ui_argument: ($) =>
+      choice($.named_argument, $.spread_argument, $._expression),
+    named_argument: ($) =>
+      seq(field("name", $.identifier), ":", field("value", $._expression)),
+    spread_argument: ($) => seq("...", $._expression),
+    element_children: ($) => seq("{", repeat($._statement), "}"),
+
+    // ==========================================================================
+    // Lexical
+    // ==========================================================================
+    // kebab-case: `a-b` is ONE name, `x-1` is `x` minus `1`.
+    identifier: (_) =>
+      /[a-z_][A-Za-z0-9_]*(-[0-9]*[A-Za-z_][A-Za-z0-9_]*)*/,
+    type_identifier: (_) => /[A-Z][A-Za-z0-9_]*/,
+    raw_name: (_) => /`[^`\r\n]+`/,
+
+    integer: (_) => /[0-9]+/,
+    float: (_) => /[0-9]+\.[0-9]+/,
+    // px, %, fr: the suffix always wins (`10%3` is `10%` `3`)
+    unit: (_) => token(prec(2, /[0-9]+(\.[0-9]+)?(px|%|fr)/)),
+
+    color: (_) => choice(...COLORS),
 
     string: ($) =>
       seq(
         '"',
-        repeat(choice(/[^"\\{\r\n]/, /\\[nt"\\{}]/, $.interpolation)),
+        repeat(
+          choice($.string_content, $.escape_sequence, $.interpolation),
+        ),
         '"',
       ),
-
-    interpolation: ($) => seq("{", $._expression, "}"),
-
-    color: ($) =>
-      choice(
-        "black",
-        "white",
-        "red",
-        "green",
-        "blue",
-        "yellow",
-        "cyan",
-        "magenta",
-        "gray",
-        "orange",
-        "purple",
-        "transparent",
-      ),
+    string_content: (_) => token.immediate(prec(1, /[^"\\{\r\n]+/)),
+    escape_sequence: (_) => token.immediate(prec(1, /\\[nt"\\{}]/)),
+    interpolation: ($) =>
+      seq(token.immediate("{"), field("value", $._expression), "}"),
   },
 });
+
+/** @param {GrammarSymbols<string>} $ */
+function commaSep1Update($) {
+  return seq(sep1($.update_entry), optional(","));
+}
