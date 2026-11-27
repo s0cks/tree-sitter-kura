@@ -50,6 +50,7 @@
   (function_declaration body: (type_identifier) @constructor)
   (record_pair value: (type_identifier) @constructor)
   (sequence (type_identifier) @constructor)
+  (tuple (type_identifier) @constructor)
   (block (type_identifier) @constructor)
   (element_children (type_identifier) @constructor)
   (named_argument value: (type_identifier) @constructor)

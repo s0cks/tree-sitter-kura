@@ -138,6 +138,10 @@
         "named": true
       },
       {
+        "type": "tuple",
+        "named": true
+      },
+      {
         "type": "type_identifier",
         "named": true
       },
@@ -184,6 +188,10 @@
         "named": true
       },
       {
+        "type": "tuple_pattern",
+        "named": true
+      },
+      {
         "type": "variant_pattern",
         "named": true
       },
@@ -211,6 +219,10 @@
       },
       {
         "type": "record_type",
+        "named": true
+      },
+      {
+        "type": "tuple_type",
         "named": true
       },
       {
@@ -370,6 +382,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
             "named": true
           },
           {
@@ -565,6 +581,10 @@
             "named": true
           },
           {
+            "type": "tuple",
+            "named": true
+          },
+          {
             "type": "type_identifier",
             "named": true
           },
@@ -736,6 +756,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
             "named": true
           },
           {
@@ -1398,6 +1422,10 @@
             "named": true
           },
           {
+            "type": "tuple",
+            "named": true
+          },
+          {
             "type": "type_identifier",
             "named": true
           },
@@ -1542,6 +1570,10 @@
             "named": true
           },
           {
+            "type": "tuple",
+            "named": true
+          },
+          {
             "type": "type_identifier",
             "named": true
           },
@@ -1630,6 +1662,10 @@
           },
           {
             "type": "record_pattern",
+            "named": true
+          },
+          {
+            "type": "tuple_pattern",
             "named": true
           }
         ]
@@ -1892,6 +1928,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
             "named": true
           },
           {
@@ -2163,6 +2203,10 @@
             "named": true
           },
           {
+            "type": "tuple",
+            "named": true
+          },
+          {
             "type": "type_identifier",
             "named": true
           },
@@ -2344,6 +2388,10 @@
             "named": true
           },
           {
+            "type": "tuple",
+            "named": true
+          },
+          {
             "type": "type_identifier",
             "named": true
           },
@@ -2477,6 +2525,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
             "named": true
           },
           {
@@ -2923,6 +2975,51 @@
     }
   },
   {
+    "type": "tuple",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tuple_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tuple_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "type_arguments",
     "named": true,
     "fields": {},
@@ -3172,6 +3269,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
             "named": true
           },
           {

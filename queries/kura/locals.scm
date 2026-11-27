@@ -26,6 +26,7 @@
 ; Names bound by patterns
 (field_pattern name: (identifier) @local.definition.var)
 (field_pattern pattern: (identifier) @local.definition.var)
+(tuple_pattern (identifier) @local.definition.var)
 (match_arm pattern: (identifier) @local.definition.var)
 (variant_pattern payload: (identifier) @local.definition.var)
 (for_head element: (identifier) @local.definition.var)

@@ -31,14 +31,42 @@ const PREC = {
 };
 
 const KEYWORDS = [
-  "let", "fn", "type", "if", "else", "match", "for", "in", "fold", "use", "as",
-  "extern", "when", "is", "static-assert", "true", "false", "None", "test",
-  "assert", "set",
+  "let",
+  "fn",
+  "type",
+  "if",
+  "else",
+  "match",
+  "for",
+  "in",
+  "fold",
+  "use",
+  "as",
+  "extern",
+  "when",
+  "is",
+  "static-assert",
+  "true",
+  "false",
+  "None",
+  "test",
+  "assert",
+  "set",
 ];
 
 const COLORS = [
-  "black", "white", "red", "green", "blue", "yellow", "cyan", "magenta",
-  "gray", "orange", "purple", "transparent",
+  "black",
+  "white",
+  "red",
+  "green",
+  "blue",
+  "yellow",
+  "cyan",
+  "magenta",
+  "gray",
+  "orange",
+  "purple",
+  "transparent",
 ];
 
 /** @param {Rule} rule */
@@ -65,6 +93,7 @@ export default grammar({
 
   conflicts: ($) => [
     [$._primary, $.lambda_parameters],
+    [$.function_type, $.tuple_type],
     [$.record, $.block],
     [$._primary, $.path],
     [$.binary_expression, $.range_expression],
@@ -111,7 +140,10 @@ export default grammar({
       seq(
         optional($._directives),
         "let",
-        field("pattern", choice($.identifier, $.record_pattern)),
+        field(
+          "pattern",
+          choice($.identifier, $.record_pattern, $.tuple_pattern),
+        ),
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._expression),
@@ -182,7 +214,9 @@ export default grammar({
         optional($._directives),
         "use",
         field("path", $.string),
-        optional(seq("as", field("alias", choice($.identifier, $.type_identifier)))),
+        optional(
+          seq("as", field("alias", choice($.identifier, $.type_identifier))),
+        ),
       ),
 
     // `set button(fill: black)`
@@ -240,14 +274,50 @@ export default grammar({
         $.none,
         $.record_type,
         $.function_type,
+        $.tuple_type,
       ),
 
     union_type: ($) =>
       prec.left(
-        seq($._type, "|", choice($.variant_type, $.type_reference, $.qualified_type, $.none, $.record_type, $.function_type)),
+        seq(
+          $._type,
+          "|",
+          choice(
+            $.variant_type,
+            $.type_reference,
+            $.qualified_type,
+            $.none,
+            $.record_type,
+            $.function_type,
+            $.tuple_type,
+          ),
+        ),
+      ),
+
+    tuple_type: ($) =>
+      seq(
+        "(",
+        $._type,
+        ",",
+        repeat(seq($._type, ",")),
+        optional($._type),
+        ")",
+      ),
+
+    function_type: ($) =>
+      prec.dynamic(
+        1,
+        prec.right(
+          seq("(", commaSep($._type), ")", "=>", field("return_type", $._type)),
+        ),
       ),
     variant_type: ($) =>
-      seq(field("name", $.type_identifier), "(", field("payload", $._type), ")"),
+      seq(
+        field("name", $.type_identifier),
+        "(",
+        field("payload", $._type),
+        ")",
+      ),
     type_reference: ($) =>
       seq(
         field("name", $.type_identifier),
@@ -267,16 +337,6 @@ export default grammar({
         optional("?"),
         ":",
         field("type", $._type),
-      ),
-    function_type: ($) =>
-      prec.right(
-        seq(
-          "(",
-          commaSep($._type),
-          ")",
-          "=>",
-          field("return_type", $._type),
-        ),
       ),
     type_arguments: ($) => seq("<", sep1($._type), ">"),
 
@@ -345,11 +405,7 @@ export default grammar({
     is_expression: ($) =>
       prec.left(
         PREC.is,
-        seq(
-          field("left", $._operation),
-          "is",
-          field("pattern", $._pattern),
-        ),
+        seq(field("left", $._operation), "is", field("pattern", $._pattern)),
       ),
 
     // a..b  a..=b  a..  ..b  ..=b  (the infix forms don't continue a line)
@@ -382,7 +438,10 @@ export default grammar({
     unary_expression: ($) =>
       prec(
         PREC.unary,
-        seq(field("operator", choice("-", "!")), field("operand", $._operation)),
+        seq(
+          field("operator", choice("-", "!")),
+          field("operand", $._operation),
+        ),
       ),
 
     call_expression: ($) =>
@@ -450,8 +509,19 @@ export default grammar({
         $.match_expression,
         $.for_expression,
         $.lambda,
+        $.tuple,
         $.parenthesized_expression,
         $.ui_element,
+      ),
+
+    tuple: ($) =>
+      seq(
+        "(",
+        $._expression,
+        ",",
+        repeat(seq($._expression, ",")),
+        optional($._expression),
+        ")",
       ),
 
     parenthesized_expression: ($) => seq("(", $._expression, ")"),
@@ -499,21 +569,14 @@ export default grammar({
         ),
         "}",
       ),
-    _record_entry: ($) =>
-      choice($.record_pair, $.record_pun, $.record_spread),
+    _record_entry: ($) => choice($.record_pair, $.record_pun, $.record_spread),
     record_pair: ($) =>
       seq(field("key", $.identifier), ":", field("value", $._expression)),
     record_pun: ($) => field("name", $.identifier),
     record_spread: ($) => seq("...", $._expression),
 
     record_update: ($) =>
-      seq(
-        "{",
-        field("record", $.path),
-        "|",
-        commaSep1Update($),
-        "}",
-      ),
+      seq("{", field("record", $.path), "|", commaSep1Update($), "}"),
     path: ($) => seq($.identifier, repeat(seq(".", $.member))),
     update_entry: ($) =>
       seq(
@@ -568,7 +631,12 @@ export default grammar({
         "for",
         $.for_head,
         optional(
-          seq("fold", field("accumulator", $.identifier), "=", field("initial", $._expression)),
+          seq(
+            "fold",
+            field("accumulator", $.identifier),
+            "=",
+            field("initial", $._expression),
+          ),
         ),
         "=>",
         field("body", $._expression),
@@ -593,8 +661,19 @@ export default grammar({
         $.none,
         $.variant_pattern,
         $.record_pattern,
+        $.tuple_pattern,
         $.range_pattern,
         $.literal_pattern,
+      ),
+
+    tuple_pattern: ($) =>
+      seq(
+        "(",
+        $._pattern,
+        ",",
+        repeat(seq($._pattern, ",")),
+        optional($._pattern),
+        ")",
       ),
 
     wildcard_pattern: (_) => "_",
@@ -618,8 +697,7 @@ export default grammar({
       ),
     rest_pattern: ($) => seq("...", optional($.identifier)),
 
-    literal_pattern: ($) =>
-      choice($._signed_literal, $.string, $.boolean),
+    literal_pattern: ($) => choice($._signed_literal, $.string, $.boolean),
     _signed_literal: ($) =>
       seq(optional("-"), choice($.integer, $.float, $.unit, $.color)),
 
@@ -646,7 +724,10 @@ export default grammar({
         "(",
         optional(
           choice(
-            seq($.element_id, optional(seq(",", sep1($._ui_argument), optional(",")))),
+            seq(
+              $.element_id,
+              optional(seq(",", sep1($._ui_argument), optional(","))),
+            ),
             seq(sep1($._ui_argument), optional(",")),
           ),
         ),
@@ -665,8 +746,7 @@ export default grammar({
     // Lexical
     // ==========================================================================
     // kebab-case: `a-b` is ONE name, `x-1` is `x` minus `1`.
-    identifier: (_) =>
-      /[a-z_][A-Za-z0-9_]*(-[0-9]*[A-Za-z_][A-Za-z0-9_]*)*/,
+    identifier: (_) => /[a-z_][A-Za-z0-9_]*(-[0-9]*[A-Za-z_][A-Za-z0-9_]*)*/,
     type_identifier: (_) => /[A-Z][A-Za-z0-9_]*/,
     raw_name: (_) => /`[^`\r\n]+`/,
 
@@ -680,9 +760,7 @@ export default grammar({
     string: ($) =>
       seq(
         '"',
-        repeat(
-          choice($.string_content, $.escape_sequence, $.interpolation),
-        ),
+        repeat(choice($.string_content, $.escape_sequence, $.interpolation)),
         '"',
       ),
     string_content: (_) => token.immediate(prec(1, /[^"\\{\r\n]+/)),

@@ -10,6 +10,9 @@
 (lambda_parameters (identifier) @parameter.inner @parameter.outer)
 (named_argument value: (_) @parameter.inner) @parameter.outer
 (arguments (_) @parameter.inner @parameter.outer)
+(tuple (_) @parameter.inner @parameter.outer)
+(tuple_type (_) @parameter.inner @parameter.outer)
+(tuple_pattern (_) @parameter.inner @parameter.outer)
 
 ; calls
 (call_expression arguments: (arguments) @call.inner) @call.outer
