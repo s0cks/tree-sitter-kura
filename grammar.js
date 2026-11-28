@@ -295,14 +295,7 @@ export default grammar({
       ),
 
     tuple_type: ($) =>
-      seq(
-        "(",
-        $._type,
-        ",",
-        repeat(seq($._type, ",")),
-        optional($._type),
-        ")",
-      ),
+      seq("(", $._type, ",", repeat(seq($._type, ",")), optional($._type), ")"),
 
     function_type: ($) =>
       prec.dynamic(
@@ -539,7 +532,12 @@ export default grammar({
         "=>",
         field("body", $._expression),
       ),
-    lambda_parameters: ($) => seq("(", commaSep($.identifier), ")"),
+    lambda_parameters: ($) =>
+      seq(
+        "(",
+        commaSep(choice($.identifier, $.tuple_pattern, $.record_pattern)),
+        ")",
+      ),
 
     // `{` starts a record when it is followed by `}`, `...`, `name :` or
     // `name ,`; a record update for `name.path |`; otherwise a block. So `{ x }`
