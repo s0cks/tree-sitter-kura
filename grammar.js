@@ -30,6 +30,16 @@ const PREC = {
   postfix: 13,
 };
 
+/** @param {GrammarSymbols<string>} $ */
+const lambdaTupleElem = ($) =>
+  choice(
+    $.identifier,
+    $.wildcard_pattern,
+    $.lambda_record_pattern,
+    $.lambda_tuple_pattern,
+    $.rest_pattern,
+  );
+
 const KEYWORDS = [
   "let",
   "fn",
@@ -94,8 +104,15 @@ export default grammar({
 
   conflicts: ($) => [
     [$._primary, $.lambda_parameters],
+    [$._primary, $.lambda_parameters, $.lambda_tuple_pattern],
+    [$.lambda_parameters, $.lambda_tuple_pattern],
+    [$.placeholder, $.wildcard_pattern],
     [$.function_type, $.tuple_type],
     [$.record, $.block],
+    [$.record, $.block, $.lambda_record_pattern],
+    [$.record_pun, $.lambda_field_pattern],
+    [$._primary, $.lambda_field_pattern],
+    [$._primary, $.rest_pattern],
     [$._primary, $.path],
     [$.binary_expression, $.range_expression],
     [$.ui_element],
@@ -561,8 +578,42 @@ export default grammar({
     lambda_parameters: ($) =>
       seq(
         "(",
-        commaSep(choice($.identifier, $.tuple_pattern, $.record_pattern)),
+        commaSep(
+          choice($.identifier, $.lambda_tuple_pattern, $.lambda_record_pattern),
+        ),
         ")",
+      ),
+
+    lambda_tuple_pattern: ($) =>
+      seq(
+        "(",
+        lambdaTupleElem($),
+        ",",
+        repeat(seq(lambdaTupleElem($), ",")),
+        optional(lambdaTupleElem($)),
+        ")",
+      ),
+
+    lambda_record_pattern: ($) =>
+      seq("{", commaSep(choice($.lambda_field_pattern, $.rest_pattern)), "}"),
+
+    lambda_field_pattern: ($) =>
+      seq(
+        field("name", $.identifier),
+        optional(
+          seq(
+            ":",
+            field(
+              "pattern",
+              choice(
+                $.identifier,
+                $.wildcard_pattern,
+                $.lambda_tuple_pattern,
+                $.lambda_record_pattern,
+              ),
+            ),
+          ),
+        ),
       ),
 
     // `{` starts a record when it is followed by `}`, `...`, `name :` or
