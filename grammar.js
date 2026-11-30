@@ -52,6 +52,7 @@ const KEYWORDS = [
   "test",
   "assert",
   "set",
+  "benchmark",
 ];
 
 const COLORS = [
@@ -120,6 +121,7 @@ export default grammar({
         $.type_declaration,
         $.function_declaration,
         $.test_declaration,
+        $.benchmark_declaration,
         $.extern_declaration,
         $.use_declaration,
         $.let_binding,
@@ -234,6 +236,30 @@ export default grammar({
         field("condition", $._expression),
         optional(seq(",", field("message", $.string))),
         optional(","),
+        ")",
+      ),
+
+    // ==========================================================================
+    // Benchmarks
+    // ==========================================================================
+    benchmark_declaration: ($) =>
+      seq(
+        optional($._directives),
+        "benchmark",
+        field("name", $.string),
+        optional(field("parameters", $.benchmark_parameters)),
+        field("body", $.block),
+      ),
+
+    benchmark_parameters: ($) =>
+      seq(
+        "(",
+        optional(
+          seq(
+            field("name", $.identifier),
+            optional(seq(":", field("type", $._type))),
+          ),
+        ),
         ")",
       ),
 
