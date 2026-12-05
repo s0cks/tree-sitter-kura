@@ -261,6 +261,7 @@ export default grammar({
         field("name", choice($.identifier, $.record_pattern, $.tuple_pattern)),
         ":",
         field("type", $._type),
+        optional(seq("=", field("default", $._expression))),
       ),
 
     extern_declaration: ($) =>
