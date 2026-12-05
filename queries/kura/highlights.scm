@@ -125,7 +125,7 @@
 ] @keyword
 
 (concept_declaration
-  name: (upper_identifier) @type.definition)
+  name: (type_identifier) @type.definition)
 (law_declaration
   name: (identifier) @function)
 
