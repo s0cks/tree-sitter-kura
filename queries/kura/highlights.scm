@@ -120,6 +120,17 @@
 
 "benchmark" @keyword
 
+(contract_clause
+  kind: [
+    "requires"
+    "static-requires"
+    "ensures"
+    "static-ensures"
+  ] @keyword)
+
+(binary_expression
+  operator: "implies" @keyword.operator)
+
 ; ============================================================================
 ; Operators and punctuation
 ; ============================================================================

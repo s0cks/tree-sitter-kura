@@ -22,4 +22,5 @@
   (element_arguments)
   (arguments)
   (parameters)
+  (contract_clause)
 ] @fold

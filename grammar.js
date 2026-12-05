@@ -64,6 +64,11 @@ const KEYWORDS = [
   "assert",
   "set",
   "benchmark",
+  "requires",
+  "static-requires",
+  "ensures",
+  "static-ensures",
+  "implies"
 ];
 
 const COLORS = [
@@ -221,6 +226,7 @@ export default grammar({
         field("parameters", $.extern_parameters),
         ":",
         field("return_type", $._type),
+        repeat(field("contract", $.contract_clause)),
         optional(seq("=>", field("body", $._expression))),
       ),
     extern_parameters: ($) =>

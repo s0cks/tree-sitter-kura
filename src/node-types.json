@@ -1072,6 +1072,16 @@
           }
         ]
       },
+      "contract": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "contract_clause",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,

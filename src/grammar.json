@@ -679,6 +679,17 @@
           }
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "FIELD",
+            "name": "contract",
+            "content": {
+              "type": "SYMBOL",
+              "name": "contract_clause"
+            }
+          }
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -2578,6 +2589,26 @@
               {
                 "type": "STRING",
                 "value": "benchmark"
+              },
+              {
+                "type": "STRING",
+                "value": "requires"
+              },
+              {
+                "type": "STRING",
+                "value": "static-requires"
+              },
+              {
+                "type": "STRING",
+                "value": "ensures"
+              },
+              {
+                "type": "STRING",
+                "value": "static-ensures"
+              },
+              {
+                "type": "STRING",
+                "value": "implies"
               }
             ]
           },
