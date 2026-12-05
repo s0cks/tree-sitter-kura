@@ -19,15 +19,16 @@ const PREC = {
   compose: 2,
   range: 3,
   coalesce: 4,
-  or: 5,
-  and: 6,
-  is: 7,
-  equality: 8,
-  comparison: 9,
-  additive: 10,
-  multiplicative: 11,
-  unary: 12,
-  postfix: 13,
+  implies: 5,
+  or: 6,
+  and: 7,
+  is: 8,
+  equality: 9,
+  comparison: 10,
+  additive: 11,
+  multiplicative: 12,
+  unary: 13,
+  postfix: 14,
 };
 
 /** @param {GrammarSymbols<string>} $ */
@@ -183,6 +184,17 @@ export default grammar({
       ),
     type_parameters: ($) => seq("<", sep1($.type_identifier), ">"),
 
+    contract_clause: ($) =>
+      seq(
+        field(
+          "kind",
+          choice("requires", "ensures", "static-requires", "static-ensures"),
+        ),
+        "(",
+        field("condition", $._expression),
+        ")",
+      ),
+
     function_declaration: ($) =>
       seq(
         optional($._directives),
@@ -190,6 +202,7 @@ export default grammar({
         field("name", $.identifier),
         field("parameters", $.parameters),
         optional(seq(":", field("return_type", $._type))),
+        repeat(field("contract", $.contract_clause)),
         "=>",
         repeat($.set_rule),
         field("body", $._expression),
@@ -417,6 +430,7 @@ export default grammar({
           "left",
         ],
         [PREC.coalesce, "??", "right"],
+        [PREC.implies, "implies", "right"],
         [PREC.or, "||", "left"],
         [PREC.and, "&&", "left"],
         [PREC.equality, choice("==", "!="), "left"],
