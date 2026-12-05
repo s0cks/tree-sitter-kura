@@ -118,7 +118,16 @@
 "test" @keyword
 [ "assert" "static-assert" ] @keyword.debug
 
-"benchmark" @keyword
+[
+ "benchmark"
+ "concept"
+ "law"
+] @keyword
+
+(concept_declaration
+  name: (upper_identifier) @type.definition)
+(law_declaration
+  name: (identifier) @function)
 
 (contract_clause
   kind: [
@@ -137,7 +146,7 @@
 [
   "=" "=>" "|>" "<|" ">>" "<<" ".." "..=" "..." "??" "||" "&&"
   "==" "!=" "<" "<=" ">" ">=" "+" "-" "*" "/" "%" "!" "|" "?"
-  "+=" "-=" "*=" "/=" "%="
+  "+=" "-=" "*=" "/=" "%=" "&"
 ] @operator
 
 [ "(" ")" "[" "]" "{" "}" ] @punctuation.bracket

@@ -68,7 +68,9 @@ const KEYWORDS = [
   "static-requires",
   "ensures",
   "static-ensures",
-  "implies"
+  "implies",
+  "concept",
+  "law",
 ];
 
 const COLORS = [
@@ -167,11 +169,47 @@ export default grammar({
         "let",
         field(
           "pattern",
-          choice($.identifier, $.record_pattern, $.tuple_pattern),
+          choice(
+            $.identifier,
+            $.type_identifier,
+            $.record_pattern,
+            $.tuple_pattern,
+          ),
         ),
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._expression),
+      ),
+
+    concept_declaration: ($) =>
+      seq(
+        optional($._directives),
+        "concept",
+        field("name", $.type_identifier),
+        optional(field("type_parameters", $.type_parameters)),
+        choice(
+          seq("=", field("alias", $._type)),
+          seq(
+            optional(seq(":", field("bounds", $._type))),
+            "{",
+            repeat(
+              choice(
+                seq($.field_declaration, optional(",")),
+                seq($.law_declaration, optional(",")),
+              ),
+            ),
+            "}",
+          ),
+        ),
+      ),
+
+    law_declaration: ($) =>
+      seq(
+        "law",
+        field("name", $.identifier),
+        optional(field("parameters", $.parameters)),
+        "=>",
+        field("body", $._expression),
       ),
 
     // `x = expr`
@@ -214,7 +252,11 @@ export default grammar({
       ),
     parameters: ($) => seq("(", commaSep($.parameter), ")"),
     parameter: ($) =>
-      seq(field("name", $.identifier), ":", field("type", $._type)),
+      seq(
+        field("name", choice($.identifier, $.record_pattern, $.tuple_pattern)),
+        ":",
+        field("type", $._type),
+      ),
 
     extern_declaration: ($) =>
       seq(
@@ -327,9 +369,8 @@ export default grammar({
     // ==========================================================================
     // Types
     // ==========================================================================
-    _type: ($) =>
+    _type_atom: ($) =>
       choice(
-        $.union_type,
         $.variant_type,
         $.type_reference,
         $.qualified_type,
@@ -339,21 +380,23 @@ export default grammar({
         $.tuple_type,
       ),
 
+    _type: ($) =>
+      choice(
+        $.union_type,
+        $.intersection_type,
+        $._type_atom,
+      ),
+
+    intersection_type: ($) =>
+      prec.left(
+        2,
+        seq(choice($.intersection_type, $._type_atom), "&", $._type_atom),
+      ),
+
     union_type: ($) =>
       prec.left(
-        seq(
-          $._type,
-          "|",
-          choice(
-            $.variant_type,
-            $.type_reference,
-            $.qualified_type,
-            $.none,
-            $.record_type,
-            $.function_type,
-            $.tuple_type,
-          ),
-        ),
+        1,
+        seq($._type, "|", choice($.intersection_type, $._type_atom)),
       ),
 
     tuple_type: ($) =>
@@ -442,7 +485,7 @@ export default grammar({
         [PREC.equality, choice("==", "!="), "left"],
         [PREC.comparison, choice("<", "<=", ">", ">="), "left"],
         [PREC.additive, choice("+", "-"), "left"],
-        [PREC.multiplicative, choice("*", "/", "%"), "left"],
+        [PREC.multiplicative, choice("*", "/", "%", "&"), "left"],
       ];
       return choice(
         ...table.map(([precedence, operator, assoc]) =>
