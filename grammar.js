@@ -151,6 +151,7 @@ export default grammar({
         $.use_declaration,
         $.let_binding,
         $.redefinition,
+        $.concept_declaration,
       ),
 
     _directives: ($) => repeat1($.directive),
@@ -182,30 +183,33 @@ export default grammar({
       ),
 
     concept_declaration: ($) =>
-      seq(
-        optional($._directives),
-        "concept",
-        field("name", $.type_identifier),
-        optional(field("type_parameters", $.type_parameters)),
-        choice(
-          seq("=", field("alias", $._type)),
-          seq(
-            optional(seq(":", field("bounds", $._type))),
-            "{",
-            repeat(
-              choice(
-                seq($.field_declaration, optional(",")),
-                seq($.law_declaration, optional(",")),
+      prec.dynamic(
+        1,
+        seq(
+          optional($._directives),
+          "concept",
+          field("name", $.type_identifier),
+          optional(field("type_parameters", $.type_parameters)),
+          choice(
+            seq("=", field("alias", $._type)),
+            seq(
+              optional(seq(":", field("bounds", $._type))),
+              "{",
+              repeat(
+                choice(
+                  seq($.field_declaration, optional(",")),
+                  seq($.law_declaration, optional(",")),
+                ),
               ),
+              "}",
             ),
-            "}",
           ),
         ),
       ),
 
     law_declaration: ($) =>
       seq(
-        "law",
+        token(prec(1, "law")),
         field("name", $.identifier),
         optional(field("parameters", $.parameters)),
         "=>",
@@ -243,6 +247,7 @@ export default grammar({
         optional($._directives),
         "fn",
         field("name", $.identifier),
+        optional(field("type_parameters", $.type_parameters)),
         field("parameters", $.parameters),
         optional(seq(":", field("return_type", $._type))),
         repeat(field("contract", $.contract_clause)),
@@ -380,12 +385,7 @@ export default grammar({
         $.tuple_type,
       ),
 
-    _type: ($) =>
-      choice(
-        $.union_type,
-        $.intersection_type,
-        $._type_atom,
-      ),
+    _type: ($) => choice($.union_type, $.intersection_type, $._type_atom),
 
     intersection_type: ($) =>
       prec.left(
