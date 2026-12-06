@@ -386,9 +386,19 @@ export default grammar({
         $.record_type,
         $.function_type,
         $.tuple_type,
+        $.optional_type,
       ),
 
     _type: ($) => choice($.union_type, $.intersection_type, $._type_atom),
+
+    optional_type: ($) =>
+      prec.left(
+        3,
+        seq(
+          field("type", $._type_atom),
+          "?",
+        ),
+      ),
 
     intersection_type: ($) =>
       prec.left(

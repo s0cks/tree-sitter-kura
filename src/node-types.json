@@ -226,6 +226,10 @@
         "named": true
       },
       {
+        "type": "optional_type",
+        "named": true
+      },
+      {
         "type": "qualified_type",
         "named": true
       },
@@ -1710,6 +1714,10 @@
           "named": true
         },
         {
+          "type": "optional_type",
+          "named": true
+        },
+        {
           "type": "qualified_type",
           "named": true
         },
@@ -2401,6 +2409,50 @@
     "type": "none",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "optional_type",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "optional_type",
+            "named": true
+          },
+          {
+            "type": "qualified_type",
+            "named": true
+          },
+          {
+            "type": "record_type",
+            "named": true
+          },
+          {
+            "type": "tuple_type",
+            "named": true
+          },
+          {
+            "type": "type_reference",
+            "named": true
+          },
+          {
+            "type": "variant_type",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "parameter",
