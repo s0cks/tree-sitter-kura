@@ -227,7 +227,9 @@ export default grammar({
         field("name", $.type_identifier),
         optional(field("type_parameters", $.type_parameters)),
         "=",
+        optional("distinct"),
         field("type", $._type),
+        optional(seq("when", field("predicate", $._expression))),
       ),
     type_parameters: ($) => seq("<", sep1($.type_identifier), ">"),
 

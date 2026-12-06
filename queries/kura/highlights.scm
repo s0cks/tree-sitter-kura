@@ -104,24 +104,27 @@
 ; Keywords
 ; ============================================================================
 "fn" @keyword.function
-"let" @keyword
-"set" @keyword
-"type" @keyword.type
+
+[
+  "type" 
+  "distinct"
+] @keyword.type
+
 "extern" @keyword.modifier
 [ "use" "as" ] @keyword.import
 
 [ "if" "else" "match" "when" ] @keyword.conditional
 [ "for" "in" "fold" ] @keyword.repeat
-"is" @keyword.operator
 
-; unit tests
-"test" @keyword
 [ "assert" "static-assert" ] @keyword.debug
 
 [
- "benchmark"
- "concept"
- "law"
+  "let" 
+  "set"
+  "benchmark"
+  "concept"
+  "law"
+  "test"
 ] @keyword
 
 (concept_declaration
@@ -137,9 +140,6 @@
     "static-ensures"
   ] @keyword)
 
-(binary_expression
-  operator: "implies" @keyword.operator)
-
 ; ============================================================================
 ; Operators and punctuation
 ; ============================================================================
@@ -148,6 +148,10 @@
   "==" "!=" "<" "<=" ">" ">=" "+" "-" "*" "/" "%" "!" "|" "?"
   "+=" "-=" "*=" "/=" "%=" "&"
 ] @operator
+
+"is" @keyword.operator
+(binary_expression
+  operator: "implies" @keyword.operator)
 
 [ "(" ")" "[" "]" "{" "}" ] @punctuation.bracket
 (type_parameters [ "<" ">" ] @punctuation.bracket)

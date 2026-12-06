@@ -3469,6 +3469,16 @@
           }
         ]
       },
+      "predicate": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": true,
@@ -4133,6 +4143,10 @@
   {
     "type": "directive_name",
     "named": true
+  },
+  {
+    "type": "distinct",
+    "named": false
   },
   {
     "type": "else",
