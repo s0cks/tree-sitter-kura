@@ -1290,6 +1290,28 @@
         }
       ]
     },
+    "defer_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "defer"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "block"
+            }
+          ]
+        }
+      ]
+    },
     "benchmark_declaration": {
       "type": "SEQ",
       "members": [
@@ -4045,6 +4067,10 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "defer_block"
+        },
+        {
+          "type": "SYMBOL",
           "name": "let_binding"
         },
         {
@@ -5294,6 +5320,10 @@
     ],
     [
       "range_pattern"
+    ],
+    [
+      "defer_block",
+      "_primary"
     ]
   ],
   "precedences": [],

@@ -129,6 +129,7 @@ export default grammar({
     [$.variant_pattern, $.record_pattern],
     [$.literal_pattern, $._range_end],
     [$.range_pattern],
+    [$.defer_block, $._primary],
   ],
 
   rules: {
@@ -325,6 +326,8 @@ export default grammar({
         ")",
       ),
 
+    defer_block: ($) => seq("defer", choice($._expression, $.block)),
+
     // ==========================================================================
     // Benchmarks
     // ==========================================================================
@@ -391,14 +394,7 @@ export default grammar({
 
     _type: ($) => choice($.union_type, $.intersection_type, $._type_atom),
 
-    optional_type: ($) =>
-      prec.left(
-        3,
-        seq(
-          field("type", $._type_atom),
-          "?",
-        ),
-      ),
+    optional_type: ($) => prec.left(3, seq(field("type", $._type_atom), "?")),
 
     intersection_type: ($) =>
       prec.left(
@@ -740,6 +736,7 @@ export default grammar({
 
     _statement: ($) =>
       choice(
+        $.defer_block,
         $.let_binding,
         $.redefinition,
         $.set_rule,

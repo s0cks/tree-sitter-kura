@@ -23,4 +23,5 @@
   (arguments)
   (parameters)
   (contract_clause)
+  (defer_block)
 ] @fold

@@ -31,6 +31,7 @@
 (block) @block.inner @block.outer
 (element_children) @block.inner @block.outer
 (test_body) @block.inner @block.outer
+(defer_block) @block.inner @block.outer
 
 ; types and records
 (type_declaration type: (_) @class.inner) @class.outer

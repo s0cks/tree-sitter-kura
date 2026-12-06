@@ -1,0 +1,17 @@
+
+@should-fail("Test")
+test "test defer" {
+  defer
+  {
+    panic("Hello World")
+  }
+  panic("Test")
+}
+
+@should-fail("Hello World")
+test "test defer again" {
+  defer
+  {
+    panic("Hello World")
+  }
+}

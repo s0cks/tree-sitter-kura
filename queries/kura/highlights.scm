@@ -125,6 +125,7 @@
   "concept"
   "law"
   "test"
+  "defer"
 ] @keyword
 
 (concept_declaration
