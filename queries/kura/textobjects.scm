@@ -7,7 +7,7 @@
 
 ; parameters
 (parameter) @parameter.inner @parameter.outer
-(lambda_parameters (identifier) @parameter.inner @parameter.outer)
+(lambda_parameter) @parameter.inner @parameter.outer
 (named_argument value: (_) @parameter.inner) @parameter.outer
 (arguments (_) @parameter.inner @parameter.outer)
 (tuple (_) @parameter.inner @parameter.outer)
@@ -32,6 +32,10 @@
 (element_children) @block.inner @block.outer
 (test_body) @block.inner @block.outer
 (defer_block) @block.inner @block.outer
+
+(benchmark_declaration body: (block) @function.inner) @function.outer
+(concept_declaration) @class.outer
+(command_declaration) @class.outer
 
 ; types and records
 (type_declaration type: (_) @class.inner) @class.outer

@@ -24,4 +24,8 @@
   (parameters)
   (contract_clause)
   (defer_block)
+  (benchmark_declaration)
+  (concept_declaration)
+  (command_declaration)
+  (given_expression)
 ] @fold

@@ -28,6 +28,11 @@
   (match_arm)
   (for_expression)
   (if_expression)
+  (benchmark_declaration)
+  (concept_declaration)
+  (command_declaration)
+  (benchmark_parameters)
+  (given_expression)
 ] @indent.begin
 
 [
