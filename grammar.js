@@ -70,7 +70,13 @@ const KEYWORDS = [
   "static-ensures",
   "implies",
   "concept",
-  "law",
+  "law", // TODO(@s0cks): remove
+  "given",
+  "cmd",
+  "must",
+  "co",
+  "ghost",
+  "uses"
 ];
 
 const COLORS = [
@@ -111,9 +117,6 @@ export default grammar({
   inline: ($) => [$._statement, $._range_op],
 
   conflicts: ($) => [
-    [$._primary, $.lambda_parameters],
-    [$._primary, $.lambda_parameters, $.lambda_tuple_pattern],
-    [$.lambda_parameters, $.lambda_tuple_pattern],
     [$.placeholder, $.wildcard_pattern],
     [$.function_type, $.tuple_type],
     [$.record, $.block],
@@ -130,6 +133,9 @@ export default grammar({
     [$.literal_pattern, $._range_end],
     [$.range_pattern],
     [$.defer_block, $._primary],
+    [$._primary, $.lambda_parameter],
+    [$._primary, $.lambda_parameter, $.lambda_tuple_pattern],
+    [$.lambda_parameter, $.lambda_tuple_pattern],
   ],
 
   rules: {
@@ -153,6 +159,7 @@ export default grammar({
         $.let_binding,
         $.redefinition,
         $.concept_declaration,
+        $.command_declaration,
       ),
 
     _directives: ($) => repeat1($.directive),
@@ -181,6 +188,16 @@ export default grammar({
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._expression),
+      ),
+
+    given_expression: ($) =>
+      prec.right(
+        seq(
+          "given",
+          field("handler", $._operation),
+          optional(field("inline_record", $.record)),
+          optional(field("body", $.block)),
+        ),
       ),
 
     concept_declaration: ($) =>
@@ -221,6 +238,22 @@ export default grammar({
     redefinition: ($) =>
       seq(field("name", $.identifier), "=", field("value", $._expression)),
 
+    command_declaration: ($) =>
+      prec.dynamic(
+        1,
+        seq(
+          optional($._directives),
+          optional("extern"),
+          "cmd",
+          field("name", $.type_identifier),
+          optional(field("type_parameters", $.type_parameters)),
+          choice(
+            seq("=", field("alias", $._type)),
+            seq("{", repeat(seq($.field_declaration, optional(","))), "}"),
+          ),
+        ),
+      ),
+
     type_declaration: ($) =>
       seq(
         optional($._directives),
@@ -234,20 +267,25 @@ export default grammar({
       ),
     type_parameters: ($) => seq("<", sep1($.type_identifier), ">"),
 
+    uses_clause: ($) =>
+      seq("uses", sep1($._type_atom)),
+
     contract_clause: ($) =>
-      seq(
-        field(
-          "kind",
-          choice("requires", "ensures", "static-requires", "static-ensures"),
+      choice(
+        $.uses_clause,
+        seq(
+          field(
+            "kind",
+            choice("requires", "ensures", "static-requires", "static-ensures"),
+          ),
+          field("condition", $._expression),
         ),
-        "(",
-        field("condition", $._expression),
-        ")",
       ),
 
     function_declaration: ($) =>
       seq(
         optional($._directives),
+        optional("co"),
         "fn",
         field("name", $.identifier),
         optional(field("type_parameters", $.type_parameters)),
@@ -272,6 +310,7 @@ export default grammar({
         optional($._directives),
         "extern",
         optional(field("symbol", $.string)),
+        optional("co"),
         "fn",
         field("name", $._c_name),
         field("parameters", $.extern_parameters),
@@ -415,7 +454,14 @@ export default grammar({
       prec.dynamic(
         1,
         prec.right(
-          seq("(", commaSep($._type), ")", "=>", field("return_type", $._type)),
+          seq(
+            optional("co"),
+            "(",
+            commaSep($._type),
+            ")",
+            "=>", 
+            field("return_type", $._type),
+          ),
         ),
       ),
     variant_type: ($) =>
@@ -615,6 +661,7 @@ export default grammar({
         $.if_expression,
         $.when_expression,
         $.match_expression,
+        $.given_expression,
         $.for_expression,
         $.lambda,
         $.tuple,
@@ -643,18 +690,18 @@ export default grammar({
 
     lambda: ($) =>
       seq(
+        optional("co"),
         field("parameters", $.lambda_parameters),
         "=>",
         field("body", $._expression),
       ),
-    lambda_parameters: ($) =>
+    lambda_parameter: ($) =>
       seq(
-        "(",
-        commaSep(
-          choice($.identifier, $.lambda_tuple_pattern, $.lambda_record_pattern),
-        ),
-        ")",
+        choice($.identifier, $.lambda_tuple_pattern, $.lambda_record_pattern),
+        optional(seq(":", field("type", $._type))),
       ),
+
+    lambda_parameters: ($) => seq("(", commaSep($.lambda_parameter), ")"),
 
     lambda_tuple_pattern: ($) =>
       seq(

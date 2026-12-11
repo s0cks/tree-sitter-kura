@@ -126,7 +126,12 @@
   "law"
   "test"
   "defer"
+  "cmd"
+  "uses"
+  "given"
 ] @keyword
+
+"co" @keyword.function
 
 (concept_declaration
   name: (type_identifier) @type.definition)
