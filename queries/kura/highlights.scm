@@ -56,6 +56,12 @@
   (named_argument value: (type_identifier) @constructor)
 ]
 
+(command_declaration
+  name: (type_identifier) @type.definition)
+
+(given_expression
+  handler: (type_identifier) @type)
+
 (qualified_type scope: (_) @module)
 (use_declaration alias: (_) @module)
 
@@ -72,7 +78,7 @@
     property: (member (identifier) @function.method.call)))
 
 (parameter name: (identifier) @variable.parameter)
-(lambda_parameters (identifier) @variable.parameter)
+(lambda_parameter (identifier) @variable.parameter)
 (variadic) @punctuation.special
 
 ; ============================================================================
@@ -80,7 +86,7 @@
 ; ============================================================================
 (field_declaration name: (identifier) @variable.member)
 (record_pair key: (identifier) @variable.member)
-(record_pun (identifier) @variable.member)
+(record_pun name: (identifier) @variable.member)
 (field_pattern name: (identifier) @variable.member)
 (update_entry path: (path (identifier) @variable.member))
 (member_expression property: (member (identifier) @variable.member))
@@ -156,8 +162,7 @@
 ] @operator
 
 "is" @keyword.operator
-(binary_expression
-  operator: "implies" @keyword.operator)
+"implies" @keyword.operator
 
 [ "(" ")" "[" "]" "{" "}" ] @punctuation.bracket
 (type_parameters [ "<" ">" ] @punctuation.bracket)
