@@ -935,6 +935,16 @@
           }
         ]
       },
+      "predicate": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
       "type_parameters": {
         "multiple": false,
         "required": false,
@@ -1017,6 +1027,16 @@
         "types": [
           {
             "type": "type_identifier",
+            "named": true
+          }
+        ]
+      },
+      "predicate": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
             "named": true
           }
         ]
@@ -4665,6 +4685,10 @@
     "named": false
   },
   {
+    "type": "pub",
+    "named": false
+  },
+  {
     "type": "purple",
     "named": false
   },
@@ -4678,6 +4702,10 @@
   },
   {
     "type": "requires",
+    "named": false
+  },
+  {
+    "type": "sealed",
     "named": false
   },
   {
