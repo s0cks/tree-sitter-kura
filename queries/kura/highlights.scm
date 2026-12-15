@@ -116,7 +116,11 @@
   "distinct"
 ] @keyword.type
 
-"extern" @keyword.modifier
+[
+ "extern" 
+ "pub"
+ "sealed"
+] @keyword.modifier
 [ "use" "as" ] @keyword.import
 
 [ "if" "else" "match" "when" ] @keyword.conditional

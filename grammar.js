@@ -76,7 +76,9 @@ const KEYWORDS = [
   "must",
   "co",
   "ghost",
-  "uses"
+  "uses",
+  "pub",
+  "sealed",
 ];
 
 const COLORS = [
@@ -175,6 +177,7 @@ export default grammar({
     let_binding: ($) =>
       seq(
         optional($._directives),
+        optional("pub"),
         "let",
         field(
           "pattern",
@@ -205,6 +208,8 @@ export default grammar({
         1,
         seq(
           optional($._directives),
+          optional("pub"),
+          optional("sealed"),
           "concept",
           field("name", $.type_identifier),
           optional(field("type_parameters", $.type_parameters)),
@@ -222,6 +227,7 @@ export default grammar({
               "}",
             ),
           ),
+          optional(seq("when", field("predicate", $._expression))),
         ),
       ),
 
@@ -243,7 +249,8 @@ export default grammar({
         1,
         seq(
           optional($._directives),
-          optional("extern"),
+          optional("pub"),
+          optional(choice("sealed", "extern")),
           "cmd",
           field("name", $.type_identifier),
           optional(field("type_parameters", $.type_parameters)),
@@ -251,12 +258,15 @@ export default grammar({
             seq("=", field("alias", $._type)),
             seq("{", repeat(seq($.field_declaration, optional(","))), "}"),
           ),
+          optional(seq("when", field("predicate", $._expression))),
         ),
       ),
 
     type_declaration: ($) =>
       seq(
         optional($._directives),
+        optional("pub"),
+        optional("sealed"),
         "type",
         field("name", $.type_identifier),
         optional(field("type_parameters", $.type_parameters)),
@@ -267,8 +277,7 @@ export default grammar({
       ),
     type_parameters: ($) => seq("<", sep1($.type_identifier), ">"),
 
-    uses_clause: ($) =>
-      seq("uses", sep1($._type_atom)),
+    uses_clause: ($) => seq("uses", sep1($._type_atom)),
 
     contract_clause: ($) =>
       choice(
@@ -285,6 +294,7 @@ export default grammar({
     function_declaration: ($) =>
       seq(
         optional($._directives),
+        optional("pub"),
         optional("co"),
         "fn",
         field("name", $.identifier),
@@ -308,6 +318,7 @@ export default grammar({
     extern_declaration: ($) =>
       seq(
         optional($._directives),
+        optional("pub"),
         "extern",
         optional(field("symbol", $.string)),
         optional("co"),
@@ -459,7 +470,7 @@ export default grammar({
             "(",
             commaSep($._type),
             ")",
-            "=>", 
+            "=>",
             field("return_type", $._type),
           ),
         ),
