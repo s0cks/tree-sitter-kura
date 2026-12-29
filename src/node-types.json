@@ -4573,6 +4573,10 @@
     "extra": true
   },
   {
+    "type": "comptime",
+    "named": false
+  },
+  {
     "type": "concept",
     "named": false
   },
@@ -4626,6 +4630,10 @@
   },
   {
     "type": "for",
+    "named": false
+  },
+  {
+    "type": "ghost",
     "named": false
   },
   {

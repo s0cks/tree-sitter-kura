@@ -71,6 +71,7 @@ const KEYWORDS = [
   "implies",
   "concept",
   "law", // TODO(@s0cks): remove
+  "comptime",
   "given",
   "cmd",
   "must",
@@ -177,6 +178,7 @@ export default grammar({
     let_binding: ($) =>
       seq(
         optional($._directives),
+        optional("ghost"),
         optional("pub"),
         "let",
         field(
@@ -295,6 +297,8 @@ export default grammar({
       seq(
         optional($._directives),
         optional("pub"),
+        optional("ghost"),
+        optional("comptime"),
         optional("co"),
         "fn",
         field("name", $.identifier),

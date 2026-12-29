@@ -214,6 +214,18 @@
           "members": [
             {
               "type": "STRING",
+              "value": "ghost"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
               "value": "pub"
             },
             {
@@ -1051,6 +1063,30 @@
             {
               "type": "STRING",
               "value": "pub"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "ghost"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "comptime"
             },
             {
               "type": "BLANK"
@@ -3404,6 +3440,10 @@
               {
                 "type": "STRING",
                 "value": "law"
+              },
+              {
+                "type": "STRING",
+                "value": "comptime"
               },
               {
                 "type": "STRING",

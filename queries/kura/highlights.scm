@@ -120,6 +120,8 @@
  "extern" 
  "pub"
  "sealed"
+ "ghost"
+ "comptime"
 ] @keyword.modifier
 [ "use" "as" ] @keyword.import
 
