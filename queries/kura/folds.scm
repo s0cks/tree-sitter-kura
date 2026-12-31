@@ -28,4 +28,5 @@
   (concept_declaration)
   (command_declaration)
   (given_expression)
+  (select_expression)
 ] @fold

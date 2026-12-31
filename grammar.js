@@ -15,20 +15,26 @@
 // @ts-check
 
 const PREC = {
-  pipe: 1,
-  compose: 2,
-  range: 3,
-  coalesce: 4,
-  implies: 5,
-  or: 6,
-  and: 7,
-  is: 8,
-  equality: 9,
-  comparison: 10,
-  additive: 11,
-  multiplicative: 12,
-  unary: 13,
-  postfix: 14,
+  fork: 1,
+  pipe: 2,
+  stream: 3,
+  channel_send: 4,
+  error_coalesce: 5,
+  compose: 6,
+  range: 7,
+  coalesce: 8,
+  implies: 9,
+  or: 10,
+  and: 11,
+  is: 12,
+  equality: 13,
+  comparison: 14,
+  additive: 15,
+  multiplicative: 16,
+  channel_merge: 17,
+  channel_join: 18,
+  unary: 19,
+  postfix: 20,
 };
 
 /** @param {GrammarSymbols<string>} $ */
@@ -80,6 +86,8 @@ const KEYWORDS = [
   "uses",
   "pub",
   "sealed",
+  "chan",
+  "select",
 ];
 
 const COLORS = [
@@ -443,12 +451,23 @@ export default grammar({
         $.record_type,
         $.function_type,
         $.tuple_type,
+        $.channel_type,
         $.optional_type,
+        $.failible_type,
       ),
 
     _type: ($) => choice($.union_type, $.intersection_type, $._type_atom),
 
     optional_type: ($) => prec.left(3, seq(field("type", $._type_atom), "?")),
+    failible_type: ($) => prec.left(3, seq(field("type", $._type_atom), "!")),
+
+    channel_type: ($) =>
+      prec.right(
+        seq(
+          choice(seq("<-", "chan"), "chan<-", "chan"),
+          field("element", $._type_atom),
+        ),
+      ),
 
     intersection_type: ($) =>
       prec.left(
@@ -512,13 +531,23 @@ export default grammar({
     // Expressions (loosest to tightest: pipe, compose, range, ??, ||, &&, is,
     // ==/!=, comparison, +/-, * / %, unary, postfix)
     // ==========================================================================
-    _expression: ($) => choice($.pipe_expression, $._operation),
+    _expression: ($) =>
+      choice(
+        $.fork_expression,
+        $.pipe_expression,
+        $.stream_expression,
+        $._operation,
+      ),
 
     _operation: ($) =>
       choice(
         $.binary_expression,
         $.is_expression,
         $.range_expression,
+        $.channel_send,
+        $.channel_recv,
+        $.error_coalesce,
+        $.error_propagate,
         $.unary_expression,
         $.call_expression,
         $.member_expression,
@@ -526,14 +555,85 @@ export default grammar({
         $._primary,
       ),
 
-    // `x |> stage`, `f <| x`
-    pipe_expression: ($) =>
-      prec.left(
-        PREC.pipe,
+    fork_expression: ($) =>
+      prec.right(
+        PREC.fork,
         seq(
-          field("left", $._expression),
-          field("operator", choice("|>", "<|")),
-          field("right", $._operation),
+          field("input", $._expression),
+          field("operator", choice("|:>", ":>", "~:>")),
+          field("ok_branch", $._expression),
+          ":",
+          field("err_branch", $._expression),
+        ),
+      ),
+
+    // Eager value pipes: `|>`, `<|`, `|?>`, `<?|`, `|!>`, `<!|`
+    pipe_expression: ($) =>
+      choice(
+        prec.left(
+          PREC.pipe,
+          seq(
+            field("left", $._expression),
+            field("operator", choice("|>", "|?>", "|!>")),
+            field("right", choice($.stream_expression, $._operation)),
+          ),
+        ),
+        prec.right(
+          PREC.pipe,
+          seq(
+            field("left", choice($.stream_expression, $._operation)),
+            field("operator", choice("<|", "<?|", "<!|")),
+            field("right", $._expression),
+          ),
+        ),
+      ),
+
+    // Stream forwarding pipes: `~>`, `<~`, `~?>`, `<?~`, `~!>`, `<!~`, `~=>`, `<=~`
+    stream_expression: ($) =>
+      choice(
+        prec.left(
+          PREC.stream,
+          seq(
+            field("left", choice($.stream_expression, $._operation)),
+            field("operator", choice("~>", "~?>", "~!>", "~=>")),
+            field("right", $._operation),
+          ),
+        ),
+        prec.right(
+          PREC.stream,
+          seq(
+            field("left", $._operation),
+            field("operator", choice("<~", "<?~", "<!~", "<=~")),
+            field("right", choice($.stream_expression, $._operation)),
+          ),
+        ),
+      ),
+
+    error_propagate: ($) =>
+      prec.left(PREC.postfix, seq(field("value", $._operation), "!")),
+
+    error_coalesce: ($) =>
+      prec.right(
+        PREC.error_coalesce,
+        seq(field("left", $._operation), "!!", field("right", $._operation)),
+      ),
+
+    channel_send: ($) =>
+      prec.right(
+        PREC.channel_send,
+        seq(
+          field("channel", $._operation),
+          field("operator", choice("<-", "<?-")),
+          field("value", $._operation),
+        ),
+      ),
+
+    channel_recv: ($) =>
+      prec(
+        PREC.unary,
+        seq(
+          field("operator", choice("<-", "<?-")),
+          field("channel", $._operation),
         ),
       ),
 
@@ -545,6 +645,10 @@ export default grammar({
           choice(
             alias(seq(">", token.immediate(">")), ">>"),
             alias(seq("<", token.immediate("<")), "<<"),
+            "?>",
+            "<?",
+            "!>",
+            "<!",
           ),
           "left",
         ],
@@ -555,7 +659,9 @@ export default grammar({
         [PREC.equality, choice("==", "!="), "left"],
         [PREC.comparison, choice("<", "<=", ">", ">="), "left"],
         [PREC.additive, choice("+", "-"), "left"],
-        [PREC.multiplicative, choice("*", "/", "%", "&"), "left"],
+        [PREC.multiplicative, choice("*", "/", "%"), "left"],
+        [PREC.channel_merge, "|", "left"],
+        [PREC.channel_join, "&", "left"],
       ];
       return choice(
         ...table.map(([precedence, operator, assoc]) =>
@@ -676,6 +782,7 @@ export default grammar({
         $.if_expression,
         $.when_expression,
         $.match_expression,
+        $.select_expression,
         $.given_expression,
         $.for_expression,
         $.lambda,
@@ -917,6 +1024,21 @@ export default grammar({
         seq($._range_op, $._range_end),
       ),
     _range_end: ($) => $._signed_literal,
+
+    select_expression: ($) =>
+      seq("select", "{", repeat1(seq($.select_arm, optional(","))), "}"),
+    select_arm: ($) =>
+      seq(
+        choice(
+          $.placeholder,
+          seq(
+            optional(seq(field("binding", $.identifier), "=")),
+            choice($.channel_recv, $.channel_send),
+          ),
+        ),
+        "->",
+        field("value", $._expression),
+      ),
 
     // ==========================================================================
     // UI elements

@@ -66,6 +66,14 @@
         "named": true
       },
       {
+        "type": "channel_recv",
+        "named": true
+      },
+      {
+        "type": "channel_send",
+        "named": true
+      },
+      {
         "type": "color",
         "named": true
       },
@@ -74,11 +82,23 @@
         "named": true
       },
       {
+        "type": "error_coalesce",
+        "named": true
+      },
+      {
+        "type": "error_propagate",
+        "named": true
+      },
+      {
         "type": "float",
         "named": true
       },
       {
         "type": "for_expression",
+        "named": true
+      },
+      {
+        "type": "fork_expression",
         "named": true
       },
       {
@@ -146,7 +166,15 @@
         "named": true
       },
       {
+        "type": "select_expression",
+        "named": true
+      },
+      {
         "type": "sequence",
+        "named": true
+      },
+      {
+        "type": "stream_expression",
         "named": true
       },
       {
@@ -221,6 +249,14 @@
     "type": "_type",
     "named": true,
     "subtypes": [
+      {
+        "type": "channel_type",
+        "named": true
+      },
+      {
+        "type": "failible_type",
+        "named": true
+      },
       {
         "type": "function_type",
         "named": true
@@ -401,11 +437,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -474,6 +526,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -519,6 +575,10 @@
             "named": false
           },
           {
+            "type": "!>",
+            "named": false
+          },
+          {
             "type": "%",
             "named": false
           },
@@ -551,11 +611,19 @@
             "named": false
           },
           {
+            "type": "<!",
+            "named": false
+          },
+          {
             "type": "<<",
             "named": false
           },
           {
             "type": "<=",
+            "named": false
+          },
+          {
+            "type": "<?",
             "named": false
           },
           {
@@ -575,11 +643,19 @@
             "named": false
           },
           {
+            "type": "?>",
+            "named": false
+          },
+          {
             "type": "??",
             "named": false
           },
           {
             "type": "implies",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {
@@ -609,11 +685,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -682,6 +774,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -795,11 +891,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -871,6 +983,10 @@
             "named": true
           },
           {
+            "type": "select_expression",
+            "named": true
+          },
+          {
             "type": "sequence",
             "named": true
           },
@@ -900,6 +1016,548 @@
           },
           {
             "type": "when_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "channel_recv",
+    "named": true,
+    "fields": {
+      "channel": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "<-",
+            "named": false
+          },
+          {
+            "type": "<?-",
+            "named": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "channel_send",
+    "named": true,
+    "fields": {
+      "channel": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "<-",
+            "named": false
+          },
+          {
+            "type": "<?-",
+            "named": false
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "channel_type",
+    "named": true,
+    "fields": {
+      "element": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "failible_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "optional_type",
+            "named": true
+          },
+          {
+            "type": "qualified_type",
+            "named": true
+          },
+          {
+            "type": "record_type",
+            "named": true
+          },
+          {
+            "type": "tuple_type",
+            "named": true
+          },
+          {
+            "type": "type_reference",
+            "named": true
+          },
+          {
+            "type": "variant_type",
             "named": true
           }
         ]
@@ -1262,6 +1920,468 @@
     }
   },
   {
+    "type": "error_coalesce",
+    "named": true,
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "error_propagate",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "extern_declaration",
     "named": true,
     "fields": {
@@ -1362,6 +2482,58 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "failible_type",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "failible_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "optional_type",
+            "named": true
+          },
+          {
+            "type": "qualified_type",
+            "named": true
+          },
+          {
+            "type": "record_type",
+            "named": true
+          },
+          {
+            "type": "tuple_type",
+            "named": true
+          },
+          {
+            "type": "type_reference",
+            "named": true
+          },
+          {
+            "type": "variant_type",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -1513,6 +2685,60 @@
     }
   },
   {
+    "type": "fork_expression",
+    "named": true,
+    "fields": {
+      "err_branch": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "input": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "ok_branch": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": ":>",
+            "named": false
+          },
+          {
+            "type": "|:>",
+            "named": false
+          },
+          {
+            "type": "~:>",
+            "named": false
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "function_declaration",
     "named": true,
     "fields": {
@@ -1653,11 +2879,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -1726,6 +2968,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -1849,11 +3095,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -1925,6 +3187,10 @@
             "named": true
           },
           {
+            "type": "select_expression",
+            "named": true
+          },
+          {
             "type": "sequence",
             "named": true
           },
@@ -1984,6 +3250,14 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "channel_type",
+          "named": true
+        },
+        {
+          "type": "failible_type",
+          "named": true
+        },
         {
           "type": "function_type",
           "named": true
@@ -2048,11 +3322,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -2121,6 +3411,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -2575,11 +3869,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -2648,6 +3958,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -2735,6 +4049,14 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "failible_type",
+            "named": true
+          },
           {
             "type": "function_type",
             "named": true
@@ -2883,11 +4205,27 @@
         "required": true,
         "types": [
           {
+            "type": "<!|",
+            "named": false
+          },
+          {
+            "type": "<?|",
+            "named": false
+          },
+          {
             "type": "<|",
             "named": false
           },
           {
+            "type": "|!>",
+            "named": false
+          },
+          {
             "type": "|>",
+            "named": false
+          },
+          {
+            "type": "|?>",
             "named": false
           }
         ]
@@ -2897,127 +4235,7 @@
         "required": true,
         "types": [
           {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "block",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "call_expression",
-            "named": true
-          },
-          {
-            "type": "color",
-            "named": true
-          },
-          {
-            "type": "comprehension",
-            "named": true
-          },
-          {
-            "type": "float",
-            "named": true
-          },
-          {
-            "type": "for_expression",
-            "named": true
-          },
-          {
-            "type": "given_expression",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "if_expression",
-            "named": true
-          },
-          {
-            "type": "index_expression",
-            "named": true
-          },
-          {
-            "type": "integer",
-            "named": true
-          },
-          {
-            "type": "is_expression",
-            "named": true
-          },
-          {
-            "type": "lambda",
-            "named": true
-          },
-          {
-            "type": "match_expression",
-            "named": true
-          },
-          {
-            "type": "member_expression",
-            "named": true
-          },
-          {
-            "type": "none",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "placeholder",
-            "named": true
-          },
-          {
-            "type": "range_expression",
-            "named": true
-          },
-          {
-            "type": "record",
-            "named": true
-          },
-          {
-            "type": "record_update",
-            "named": true
-          },
-          {
-            "type": "sequence",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          },
-          {
-            "type": "tuple",
-            "named": true
-          },
-          {
-            "type": "type_identifier",
-            "named": true
-          },
-          {
-            "type": "ui_element",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          },
-          {
-            "type": "unit",
-            "named": true
-          },
-          {
-            "type": "when_expression",
+            "type": "_expression",
             "named": true
           }
         ]
@@ -3102,11 +4320,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -3175,6 +4409,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -3246,11 +4484,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -3319,6 +4573,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -3577,6 +4835,65 @@
     }
   },
   {
+    "type": "select_arm",
+    "named": true,
+    "fields": {
+      "binding": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "channel_recv",
+          "named": true
+        },
+        {
+          "type": "channel_send",
+          "named": true
+        },
+        {
+          "type": "placeholder",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "select_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "select_arm",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "sequence",
     "named": true,
     "fields": {},
@@ -3676,6 +4993,358 @@
         "types": [
           {
             "type": "string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "stream_expression",
+    "named": true,
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "stream_expression",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "<!~",
+            "named": false
+          },
+          {
+            "type": "<=~",
+            "named": false
+          },
+          {
+            "type": "<?~",
+            "named": false
+          },
+          {
+            "type": "<~",
+            "named": false
+          },
+          {
+            "type": "~!>",
+            "named": false
+          },
+          {
+            "type": "~=>",
+            "named": false
+          },
+          {
+            "type": "~>",
+            "named": false
+          },
+          {
+            "type": "~?>",
+            "named": false
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
+            "type": "color",
+            "named": true
+          },
+          {
+            "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "given_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "is_expression",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "placeholder",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "record",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
+            "named": true
+          },
+          {
+            "type": "sequence",
+            "named": true
+          },
+          {
+            "type": "stream_expression",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "ui_element",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
+            "named": true
+          },
+          {
+            "type": "when_expression",
             "named": true
           }
         ]
@@ -4008,11 +5677,27 @@
             "named": true
           },
           {
+            "type": "channel_recv",
+            "named": true
+          },
+          {
+            "type": "channel_send",
+            "named": true
+          },
+          {
             "type": "color",
             "named": true
           },
           {
             "type": "comprehension",
+            "named": true
+          },
+          {
+            "type": "error_coalesce",
+            "named": true
+          },
+          {
+            "type": "error_propagate",
             "named": true
           },
           {
@@ -4081,6 +5766,10 @@
           },
           {
             "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "select_expression",
             "named": true
           },
           {
@@ -4253,6 +5942,14 @@
       "required": true,
       "types": [
         {
+          "type": "channel_type",
+          "named": true
+        },
+        {
+          "type": "failible_type",
+          "named": true
+        },
+        {
           "type": "function_type",
           "named": true
         },
@@ -4380,7 +6077,15 @@
     "named": false
   },
   {
+    "type": "!!",
+    "named": false
+  },
+  {
     "type": "!=",
+    "named": false
+  },
+  {
+    "type": "!>",
     "named": false
   },
   {
@@ -4476,7 +6181,27 @@
     "named": false
   },
   {
+    "type": ":>",
+    "named": false
+  },
+  {
     "type": "<",
+    "named": false
+  },
+  {
+    "type": "<!",
+    "named": false
+  },
+  {
+    "type": "<!|",
+    "named": false
+  },
+  {
+    "type": "<!~",
+    "named": false
+  },
+  {
+    "type": "<-",
     "named": false
   },
   {
@@ -4488,7 +6213,31 @@
     "named": false
   },
   {
+    "type": "<=~",
+    "named": false
+  },
+  {
+    "type": "<?",
+    "named": false
+  },
+  {
+    "type": "<?-",
+    "named": false
+  },
+  {
+    "type": "<?|",
+    "named": false
+  },
+  {
+    "type": "<?~",
+    "named": false
+  },
+  {
     "type": "<|",
+    "named": false
+  },
+  {
+    "type": "<~",
     "named": false
   },
   {
@@ -4517,6 +6266,10 @@
   },
   {
     "type": "?.",
+    "named": false
+  },
+  {
+    "type": "?>",
     "named": false
   },
   {
@@ -4557,6 +6310,14 @@
   },
   {
     "type": "blue",
+    "named": false
+  },
+  {
+    "type": "chan",
+    "named": false
+  },
+  {
+    "type": "chan<-",
     "named": false
   },
   {
@@ -4717,6 +6478,10 @@
     "named": false
   },
   {
+    "type": "select",
+    "named": false
+  },
+  {
     "type": "set",
     "named": false
   },
@@ -4789,7 +6554,19 @@
     "named": false
   },
   {
+    "type": "|!>",
+    "named": false
+  },
+  {
+    "type": "|:>",
+    "named": false
+  },
+  {
     "type": "|>",
+    "named": false
+  },
+  {
+    "type": "|?>",
     "named": false
   },
   {
@@ -4798,6 +6575,26 @@
   },
   {
     "type": "}",
+    "named": false
+  },
+  {
+    "type": "~!>",
+    "named": false
+  },
+  {
+    "type": "~:>",
+    "named": false
+  },
+  {
+    "type": "~=>",
+    "named": false
+  },
+  {
+    "type": "~>",
+    "named": false
+  },
+  {
+    "type": "~?>",
     "named": false
   }
 ]

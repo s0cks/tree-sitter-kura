@@ -33,6 +33,10 @@
   (command_declaration)
   (benchmark_parameters)
   (given_expression)
+  (select_expression)
+  (select_arm)
+  (fork_expression)
+  (stream_expression)
 ] @indent.begin
 
 [

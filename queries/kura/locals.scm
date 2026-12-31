@@ -10,6 +10,8 @@
   (for_expression)
   (comprehension)
   (match_arm)
+  (select_expression)
+  (select_arm)
 ] @local.scope
 
 ; Definitions
@@ -37,6 +39,7 @@
 (field_pattern pattern: (identifier) @local.definition.var)
 (tuple_pattern (identifier) @local.definition.var)
 (match_arm pattern: (identifier) @local.definition.var)
+(select_arm binding: (identifier) @local.definition.var)
 (variant_pattern payload: (identifier) @local.definition.var)
 (for_head element: (identifier) @local.definition.var)
 (rest_pattern (identifier) @local.definition.var)

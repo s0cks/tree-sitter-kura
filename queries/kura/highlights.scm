@@ -46,6 +46,7 @@
 [
   (arguments (type_identifier) @constructor)
   (match_arm value: (type_identifier) @constructor)
+  (select_arm value: (type_identifier) @constructor)
   (let_binding value: (type_identifier) @constructor)
   (function_declaration body: (type_identifier) @constructor)
   (record_pair value: (type_identifier) @constructor)
@@ -114,6 +115,7 @@
 [
   "type" 
   "distinct"
+  "chan"
 ] @keyword.type
 
 [
@@ -125,7 +127,7 @@
 ] @keyword.modifier
 [ "use" "as" ] @keyword.import
 
-[ "if" "else" "match" "when" ] @keyword.conditional
+[ "if" "else" "match" "when" "select" ] @keyword.conditional
 [ "for" "in" "fold" ] @keyword.repeat
 
 [ "assert" "static-assert" ] @keyword.debug
@@ -162,7 +164,11 @@
 ; Operators and punctuation
 ; ============================================================================
 [
-  "=" "=>" "|>" "<|" ">>" "<<" ".." "..=" "..." "??" "||" "&&"
+  "=" "->" "|>" "<|" "|?>" "<?|" "|!>" "<!|" "|:>"
+  ">>" "<<" "?>" "<?" "!>" "<!" ":>"
+  "~>" "<~" "~?>" "<?~" "~!>" "<!~" "~:>" "~=>" "<=~"
+  "<-" "<?-" "chan<-"
+  ".." "..=" "..." "??" "!!" "||" "&&"
   "==" "!=" "<" "<=" ">" ">=" "+" "-" "*" "/" "%" "!" "|" "?"
   "+=" "-=" "*=" "/=" "%=" "&"
 ] @operator

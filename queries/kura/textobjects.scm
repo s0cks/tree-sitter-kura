@@ -22,6 +22,8 @@
 (when_expression body: (block) @conditional.inner) @conditional.outer
 (match_expression) @conditional.outer
 (match_arm value: (_) @conditional.inner)
+(select_expression) @conditional.outer
+(select_arm value: (_) @conditional.inner)
 
 ; loops
 (for_expression body: (_) @loop.inner) @loop.outer
