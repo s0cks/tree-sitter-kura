@@ -238,7 +238,7 @@ export default grammar({
         token(prec(1, "law")),
         field("name", $.identifier),
         optional(field("parameters", $.parameters)),
-        "=>",
+        "->",
         field("body", $._expression),
       ),
 
@@ -306,7 +306,7 @@ export default grammar({
         field("parameters", $.parameters),
         optional(seq(":", field("return_type", $._type))),
         repeat(field("contract", $.contract_clause)),
-        "=>",
+        "->",
         repeat($.set_rule),
         field("body", $._expression),
       ),
@@ -332,7 +332,7 @@ export default grammar({
         ":",
         field("return_type", $._type),
         repeat(field("contract", $.contract_clause)),
-        optional(seq("=>", field("body", $._expression))),
+        optional(seq("->", field("body", $._expression))),
       ),
     extern_parameters: ($) =>
       seq(
@@ -474,7 +474,7 @@ export default grammar({
             "(",
             commaSep($._type),
             ")",
-            "=>",
+            "->",
             field("return_type", $._type),
           ),
         ),
@@ -707,7 +707,7 @@ export default grammar({
       seq(
         optional("co"),
         field("parameters", $.lambda_parameters),
-        "=>",
+        "->",
         field("body", $._expression),
       ),
     lambda_parameter: ($) =>
@@ -832,7 +832,7 @@ export default grammar({
       seq(
         field("pattern", $._pattern),
         optional(seq("if", field("guard", $._expression))),
-        "=>",
+        "->",
         field("value", $._expression),
       ),
 
@@ -848,7 +848,7 @@ export default grammar({
             field("initial", $._expression),
           ),
         ),
-        "=>",
+        "->",
         field("body", $._expression),
       ),
     // for i in xs · for i, x in xs · for _, x in xs   (Go rules)

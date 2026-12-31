@@ -1,6 +1,6 @@
-fn x2(x: Number): Number => x * 2
+fn x2(x: Number): Number -> x * 2
 
-fn size(n: Number): Number =>
+fn size(n: Number): Number ->
   if n > 10 { 3 } else if n > 5 { 2 } else { 1 }
 
 test "test size" {

@@ -1,16 +1,16 @@
-fn init(): Model =>
+fn init(): Model ->
   {
     count: 0,
     message: "Hello World",
   }
 
-fn init2(): Model =>
+fn init2(): Model ->
   {
     count: 10 + 10,
     message: "Hello World",
   }
 
-fn init4(): Model =>
+fn init4(): Model ->
   {
     count: 0,
   } +
@@ -18,4 +18,4 @@ fn init4(): Model =>
     message: "Hello World",
   }
 
-fn init5(model: Model): Model => { ...model, count: model.count + 1, }
+fn init5(model: Model): Model -> { ...model, count: model.count + 1, }
