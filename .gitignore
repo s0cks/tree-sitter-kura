@@ -1,3 +1,4 @@
 node_modules/
 *.patch
 /result.txt
+/parsed.txt

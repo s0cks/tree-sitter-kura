@@ -52,3 +52,13 @@
 
 ; comments
 (comment) @comment.outer
+
+(macro_declaration) @function.outer
+
+(macro_arm
+  body: (macro_body) @function.inner)
+
+(macro_call) @call.outer
+
+(macro_call
+  arguments: (macro_delimited_tt) @call.inner)

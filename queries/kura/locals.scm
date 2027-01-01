@@ -46,3 +46,20 @@
 
 ; References
 (identifier) @local.reference
+
+; Macro definitions
+(macro_declaration
+  name: (identifier) @local.definition.macro)
+
+; Each arm is its own capture scope
+(macro_arm) @local.scope
+
+(macro_capture
+  name: (identifier) @local.definition.parameter)
+
+(macro_substitution
+  name: (identifier) @local.reference)
+
+; Macro call references
+(macro_call
+  name: (identifier) @local.reference)

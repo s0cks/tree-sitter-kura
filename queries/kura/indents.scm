@@ -37,6 +37,10 @@
   (select_arm)
   (fork_expression)
   (stream_expression)
+
+  (macro_declaration)
+  (macro_delimited_pattern)
+  (macro_delimited_tt)
 ] @indent.begin
 
 [

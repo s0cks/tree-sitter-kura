@@ -29,4 +29,7 @@
   (command_declaration)
   (given_expression)
   (select_expression)
+  (macro_declaration)
+  (macro_arm)
+  (macro_delimited_tt)
 ] @fold

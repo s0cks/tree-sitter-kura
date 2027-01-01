@@ -110,8 +110,49 @@
 ; ============================================================================
 ; Keywords
 ; ============================================================================
-"fn" @keyword.function
+[
+  "fn"
+  "macro"
+] @keyword.function
 
+(macro_declaration
+  name: (identifier) @function.macro)
+
+(macro_call
+  qualifier: (identifier) @module
+  name: (identifier) @function.macro
+  "!" @function.macro)
+
+(macro_call
+  name: (identifier) @function.macro
+  "!" @function.macro)
+
+(macro_capture
+  "$" @punctuation.special
+  name: (identifier) @variable.parameter
+  ":" @punctuation.delimiter
+  fragment: _ @type.builtin)
+
+(macro_substitution
+  "$" @punctuation.special
+  name: (_) @variable.parameter)
+
+(macro_repeat
+  "$" @punctuation.special
+  "(" @punctuation.bracket
+  ")" @punctuation.bracket
+  quantifier: _ @operator)
+
+(macro_optional
+  "$" @punctuation.special
+  "(" @punctuation.bracket
+  ")" @punctuation.bracket
+  "?" @operator)
+
+(macro_template_repeat
+  "$" @punctuation.special
+  "(" @punctuation.bracket
+  ")" @punctuation.bracket)
 [
   "type" 
   "distinct"

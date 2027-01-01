@@ -88,6 +88,7 @@ const KEYWORDS = [
   "sealed",
   "chan",
   "select",
+  "macro",
 ];
 
 const COLORS = [
@@ -147,6 +148,11 @@ export default grammar({
     [$._primary, $.lambda_parameter],
     [$._primary, $.lambda_parameter, $.lambda_tuple_pattern],
     [$.lambda_parameter, $.lambda_tuple_pattern],
+    [$.macro_declaration, $.macro_delimited_pattern],
+    [$._primary, $.macro_call],
+    [$._primary, $.path, $.macro_call],
+    [$.macro_repeat, $._macro_separator_token],
+    [$.macro_template_repeat, $._macro_separator_token],
   ],
 
   rules: {
@@ -171,6 +177,7 @@ export default grammar({
         $.redefinition,
         $.concept_declaration,
         $.command_declaration,
+        $.macro_declaration,
       ),
 
     _directives: ($) => repeat1($.directive),
@@ -253,6 +260,190 @@ export default grammar({
     // `x = expr`
     redefinition: ($) =>
       seq(field("name", $.identifier), "=", field("value", $._expression)),
+
+    macro_declaration: ($) =>
+      seq(
+        optional($._directives),
+        optional("pub"),
+        "macro",
+        field("name", $.identifier),
+        choice(
+          // Multi-arm block form: `macro vec { () -> [] ( $( $x:expr ),+ ) -> [ $( $x ),+ ] }`
+          seq("{", repeat(seq($.macro_arm, optional(","))), "}"),
+          // Single-arm unbraced form: `macro my-let ($x:ident) -> ...`
+          $.macro_arm,
+        ),
+      ),
+
+    macro_arm: ($) =>
+      seq(
+        field("pattern", repeat1($._macro_pattern)),
+        "->",
+        field("body", $.macro_body),
+      ),
+
+    _macro_pattern: ($) =>
+      choice(
+        $.macro_capture,
+        $.macro_repeat,
+        $.macro_optional,
+        $.macro_delimited_pattern,
+        $._macro_literal_token,
+      ),
+
+    // `$name:frag`
+    macro_capture: ($) =>
+      seq(
+        "$",
+        field("name", $.identifier),
+        ":",
+        field(
+          "fragment",
+          choice("ident", "expr", "type", "stmt", "block", "pat", "lit", "tt"),
+        ),
+      ),
+
+    macro_repeat: ($) =>
+      seq(
+        "$",
+        "(",
+        repeat($._macro_pattern),
+        ")",
+        optional(field("separator", $._macro_separator_token)),
+        field("quantifier", choice("*", "+")),
+      ),
+
+    macro_optional: ($) => seq("$", "(", repeat($._macro_pattern), ")", "?"),
+
+    macro_body: ($) => prec.right(repeat1($._macro_tt_atom)),
+
+    macro_delimited_pattern: ($) =>
+      choice(
+        seq("(", repeat($._macro_pattern), ")"),
+        seq("[", repeat($._macro_pattern), "]"),
+        seq("{", repeat($._macro_pattern), "}"),
+      ),
+
+    _macro_tt_atom: ($) =>
+      choice(
+        $.macro_substitution,
+        $.macro_template_repeat,
+        $.macro_delimited_tt,
+        $._macro_literal_token,
+      ),
+
+    // `$var` inside macro RHS
+    macro_substitution: ($) =>
+      seq("$", field("name", choice($.identifier, "type"))),
+
+    macro_template_repeat: ($) =>
+      seq(
+        "$",
+        "(",
+        repeat($._macro_tt_atom),
+        ")",
+        choice(
+          "?",
+          seq(
+            optional(field("separator", $._macro_separator_token)),
+            choice("*", "+"),
+          ),
+        ),
+      ),
+
+    macro_delimited_tt: ($) =>
+      choice(
+        seq("(", repeat($._macro_tt_atom), ")"),
+        seq("[", repeat($._macro_tt_atom), "]"),
+        seq("{", repeat($._macro_tt_atom), "}"),
+      ),
+
+    // Any non-delimiter token inside a macro pattern or template body
+    _macro_literal_token: ($) =>
+      choice(
+        $.identifier,
+        $.type_identifier,
+        $.integer,
+        $.float,
+        $.string,
+        $.boolean,
+        $.unit,
+        $.color,
+        // Keywords & operators allowed inside macro bodies
+        "let",
+        "fn",
+        "type",
+        "if",
+        "else",
+        "match",
+        "for",
+        "in",
+        "fold",
+        "when",
+        "is",
+        "defer",
+        "assert",
+        "static-assert",
+        "pub",
+        "sealed",
+        "ghost",
+        "co",
+        "given",
+        "select",
+        ":",
+        ",",
+        ";",
+        ".",
+        "..",
+        "..=",
+        "...",
+        "=",
+        "==",
+        "!=",
+        "<",
+        "<=",
+        ">",
+        ">=",
+        "+",
+        "-",
+        "*",
+        "/",
+        "%",
+        "&&",
+        "||",
+        "!",
+        "?",
+        "??",
+        "|",
+        "&",
+        "~",
+        "#",
+        "@",
+        "=>",
+        "|>",
+        "<|",
+        "<-",
+        "~>",
+      ),
+
+    _macro_separator_token: ($) =>
+      choice(",", ";", "+", "-", "*", "/", "|", "&", ":", "=>"),
+
+    macro_call: ($) =>
+      prec.right(
+        seq(
+          optional(seq(field("qualifier", $.identifier), ".")),
+          field("name", $.identifier),
+          token.immediate("!"),
+          field("arguments", $.macro_delimited_tt),
+          optional(
+            prec.dynamic(
+              -1,
+              field("body", seq("{", repeat($._macro_tt_atom), "}")),
+            ),
+          ),
+        ),
+      ),
 
     command_declaration: ($) =>
       prec.dynamic(
@@ -779,6 +970,7 @@ export default grammar({
         $.record,
         $.record_update,
         $.block,
+        $.macro_call,
         $.if_expression,
         $.when_expression,
         $.match_expression,
